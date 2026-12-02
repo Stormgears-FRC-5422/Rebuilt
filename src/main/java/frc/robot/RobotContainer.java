@@ -331,7 +331,9 @@ public class RobotContainer {
 
             drivetrain.setDefaultCommand(driveWithFirstJoystick);
             new Trigger(() -> firstJoystick.resetGyro()).onTrue(new InstantCommand(() -> drivetrain.resetOrientation()));
-            new Trigger(() -> Constants.Shooter.moveWhileShoot()).whileTrue(new MoveWhileShoot(drivetrain, firstJoystick, shooterHopper));
+            if (shooterHopper != null) {
+                new Trigger(() -> Constants.Shooter.moveWhileShoot()).whileTrue(new MoveWhileShoot(drivetrain, firstJoystick, shooterHopper));
+            }
             new Trigger(() -> firstJoystick.wheelRadiusCharacterization())
                 .onTrue(DriveCommands.wheelRadiusCharacterization(drivetrain));
 
