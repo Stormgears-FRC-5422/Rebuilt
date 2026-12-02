@@ -16,7 +16,7 @@ import edu.wpi.first.math.system.plant.LinearSystemId;
 import edu.wpi.first.wpilibj.simulation.DCMotorSim;
 import frc.robot.Constants;
 import frc.robot.subsystems.drive.basicSwerve.config.ModuleConfig;
-import frc.utils.pid.PidConfig;
+import frc.utils.stormconfig.PidGains;
 import org.littletonrobotics.junction.Logger;
 
 import static edu.wpi.first.units.Units.*;
@@ -67,8 +67,8 @@ public class TalonFXSwerveModule extends SwerveModuleBase {
 
     // ==================== CONSTRUCTOR (Runs Once at Startup) ====================
 
-    public TalonFXSwerveModule(int index, ModuleConfig moduleConfig, PidConfig drivePidConfig, PidConfig steerPidConfig) {
-        super(index, moduleConfig, drivePidConfig, steerPidConfig);
+    public TalonFXSwerveModule(int index, ModuleConfig moduleConfig, PidGains driveGains, PidGains steerGains) {
+        super(index, moduleConfig, driveGains, steerGains);
 
         this.isSimulation = Utils.isSimulation();
 
@@ -133,19 +133,17 @@ public class TalonFXSwerveModule extends SwerveModuleBase {
         // kD: Volts per (wheel rotation/sec^2) of error derivative
         // kV: Volts per (wheel rotation/sec) - feedforward for target velocity
         Slot0Configs slot0 = driveConfig.Slot0;
-        slot0.kP = drivePidConfig.kP;
-        slot0.kI = drivePidConfig.kI;
-        slot0.kD = drivePidConfig.kD;
+        slot0.kP = driveGains.kP();
+        slot0.kI = driveGains.kI();
+        slot0.kD = driveGains.kD();
 
         // Auto-calculate feedforward gain (kV is in volts per RPS at wheel)
         double krakenFreeSpeedRPM = Constants.TalonConstants.krakenFreeSpeedRPM;
         double maxWheelRPM = krakenFreeSpeedRPM / config.driveRatio;
         double maxWheelRPS = maxWheelRPM / 60.0;
-        drivePidConfig.kV = 12.0 / maxWheelRPS;
-
-        slot0.kV = drivePidConfig.kV;
-        slot0.kS = drivePidConfig.kS;
-        slot0.kA = drivePidConfig.kA;
+        slot0.kV = 12.0 / maxWheelRPS;
+        slot0.kS = driveGains.kS();
+        slot0.kA = driveGains.kA();
 
         // Current limits
         CurrentLimitsConfigs currentLimits = driveConfig.CurrentLimits;
@@ -183,11 +181,11 @@ public class TalonFXSwerveModule extends SwerveModuleBase {
         // kI: Volts per wheel rotation of integrated error
         // kD: Volts per (wheel rotation/sec) of error derivative
         Slot0Configs slot0 = steerConfig.Slot0;
-        slot0.kP = steerPidConfig.kP;
-        slot0.kI = steerPidConfig.kI;
-        slot0.kD = steerPidConfig.kD;
+        slot0.kP = steerGains.kP();
+        slot0.kI = steerGains.kI();
+        slot0.kD = steerGains.kD();
         slot0.kV = 0;  // No feedforward for steer (position control doesn't need it)
-        slot0.kS = steerPidConfig.kS;
+        slot0.kS = steerGains.kS();
 
         // Current limits
         CurrentLimitsConfigs currentLimits = steerConfig.CurrentLimits;
@@ -222,10 +220,10 @@ public class TalonFXSwerveModule extends SwerveModuleBase {
         }
 
         // Log configured PID gains for diagnostic purposes
-        console("Steer PID Slot0 - kP: " + steerPidConfig.kP +
-                ", kI: " + steerPidConfig.kI +
-                ", kD: " + steerPidConfig.kD +
-                ", kS: " + steerPidConfig.kS);
+        console("Steer PID Slot0 - kP: " + steerGains.kP() +
+                ", kI: " + steerGains.kI() +
+                ", kD: " + steerGains.kD() +
+                ", kS: " + steerGains.kS());
         console("Steer SensorToMechanismRatio: " + config.steerRatio +
                 " (motor rotations per wheel rotation)");
     }
@@ -292,17 +290,6 @@ public class TalonFXSwerveModule extends SwerveModuleBase {
 
         // 3. LOG TELEMETRY
         telemetry();
-
-        if (Constants.Toggles.usePidTuner) {
-            if (drivePidConfig.isDirty()) {
-                configureDriveMotor();
-                drivePidConfig.clearDirty();
-            }
-            if (steerPidConfig.isDirty()) {
-                configureSteerMotor();
-                steerPidConfig.clearDirty();
-            }
-        }
     }
 
     // ==================== CONTROL METHODS (Called by Commands to SET Targets) ====================

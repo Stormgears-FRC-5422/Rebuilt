@@ -332,7 +332,7 @@
       "grid_layout": {
         "layouts": [
           {
-            "title": "Drive PID",
+            "title": "Intake gains",
             "x": 0.0,
             "y": 0.0,
             "width": 384.0,
@@ -343,93 +343,92 @@
             },
             "children": [
               {
-                "title": "Drive kP",
+                "title": "Intake gains kP",
                 "x": 0.0,
                 "y": 0.0,
                 "width": 128.0,
                 "height": 64.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/Elastic/PID Tuning/Drive/kP",
+                  "topic": "/Tunables/Intake/gains/kP",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": false
                 }
               },
               {
-                "title": "Drive kI",
+                "title": "Intake gains kI",
                 "x": 0.0,
                 "y": 0.0,
                 "width": 128.0,
                 "height": 64.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/Elastic/PID Tuning/Drive/kI",
+                  "topic": "/Tunables/Intake/gains/kI",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": false
                 }
               },
               {
-                "title": "Drive kD",
+                "title": "Intake gains kD",
                 "x": 0.0,
                 "y": 0.0,
                 "width": 128.0,
                 "height": 64.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/Elastic/PID Tuning/Drive/kD",
+                  "topic": "/Tunables/Intake/gains/kD",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": false
                 }
               },
               {
-                "title": "Drive kMin",
+                "title": "Intake gains kS",
                 "x": 0.0,
                 "y": 0.0,
                 "width": 128.0,
                 "height": 64.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/Elastic/PID Tuning/Drive/kMin",
+                  "topic": "/Tunables/Intake/gains/kS",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": false
                 }
               },
               {
-                "title": "Drive kMax",
+                "title": "Intake gains kG",
                 "x": 0.0,
                 "y": 0.0,
                 "width": 128.0,
                 "height": 64.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/Elastic/PID Tuning/Drive/kMax",
+                  "topic": "/Tunables/Intake/gains/kG",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": false
                 }
               },
               {
-                "title": "Drive kV",
+                "title": "Intake gains Apply",
                 "x": 0.0,
                 "y": 0.0,
                 "width": 128.0,
                 "height": 64.0,
-                "type": "Text Display",
+                "type": "Toggle Button",
                 "properties": {
-                  "topic": "/Elastic/PID Tuning/Drive/kV",
+                  "topic": "/Tunables/Intake/gains/Apply",
                   "period": 0.06,
-                  "data_type": "double",
-                  "show_submit_button": false
+                  "data_type": "boolean"
                 }
               }
             ]
           },
           {
-            "title": "Steer PID",
+            "title": "Shooter FOC gains",
             "x": 384.0,
             "y": 0.0,
             "width": 384.0,
@@ -440,87 +439,100 @@
             },
             "children": [
               {
-                "title": "Steer kP",
+                "title": "Shooter FOC gains kP",
                 "x": 0.0,
                 "y": 0.0,
                 "width": 128.0,
                 "height": 64.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/Elastic/PID Tuning/Steer/kP",
+                  "topic": "/Tunables/Shooter/shootGainsFoc/kP",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": false
                 }
               },
               {
-                "title": "Steer kI",
+                "title": "Shooter FOC gains kI",
                 "x": 0.0,
                 "y": 0.0,
                 "width": 128.0,
                 "height": 64.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/Elastic/PID Tuning/Steer/kI",
+                  "topic": "/Tunables/Shooter/shootGainsFoc/kI",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": false
                 }
               },
               {
-                "title": "Steer kD",
+                "title": "Shooter FOC gains kD",
                 "x": 0.0,
                 "y": 0.0,
                 "width": 128.0,
                 "height": 64.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/Elastic/PID Tuning/Steer/kD",
+                  "topic": "/Tunables/Shooter/shootGainsFoc/kD",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": false
                 }
               },
               {
-                "title": "Steer kMin",
+                "title": "Shooter FOC gains kS",
                 "x": 0.0,
                 "y": 0.0,
                 "width": 128.0,
                 "height": 64.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/Elastic/PID Tuning/Steer/kMin",
+                  "topic": "/Tunables/Shooter/shootGainsFoc/kS",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": false
                 }
               },
               {
-                "title": "Steer kMax",
+                "title": "Shooter FOC gains kV",
                 "x": 0.0,
                 "y": 0.0,
                 "width": 128.0,
                 "height": 64.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/Elastic/PID Tuning/Steer/kMax",
+                  "topic": "/Tunables/Shooter/shootGainsFoc/kV",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": false
                 }
               },
               {
-                "title": "Steer kV",
+                "title": "Shooter FOC gains kA",
                 "x": 0.0,
                 "y": 0.0,
                 "width": 128.0,
                 "height": 64.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/Elastic/PID Tuning/Steer/kV",
+                  "topic": "/Tunables/Shooter/shootGainsFoc/kA",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": false
+                }
+              },
+              {
+                "title": "Shooter FOC gains Apply",
+                "x": 0.0,
+                "y": 0.0,
+                "width": 128.0,
+                "height": 64.0,
+                "type": "Toggle Button",
+                "properties": {
+                  "topic": "/Tunables/Shooter/shootGainsFoc/Apply",
+                  "period": 0.06,
+                  "data_type": "boolean"
                 }
               }
             ]

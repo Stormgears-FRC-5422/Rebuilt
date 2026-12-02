@@ -18,7 +18,7 @@ import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.wpilibj.DutyCycleEncoder;
 import frc.utils.StormSubsystem;
 import frc.utils.motorcontrol.StormTalon;
-import frc.utils.pid.PidConfig;
+import frc.utils.stormconfig.PidGains;
 
 public class Intake extends StormSubsystem {
 
@@ -66,7 +66,6 @@ public class Intake extends StormSubsystem {
     private final MotionMagicVoltage mmRequest;
     private final NeutralOut neutralRequest = new NeutralOut();
     private final TalonFXConfiguration config = new TalonFXConfiguration();
-    private final PidConfig pid;
 
     public IntakeState state = IntakeState.UNKNOWN;
     public boolean hasBeenHomed = false;
@@ -107,25 +106,17 @@ public class Intake extends StormSubsystem {
 
         mmRequest = new MotionMagicVoltage(0.0);
 
-        // PID config for hot-tuning (initial values from properties)
-        // Units: output is Volts, error is mechanism rotations (after SensorToMechanismRatio)
-        pid = new PidConfig()
-                .withKP(frc.robot.Constants.Intake.gains.kP())      // V per mechanism rotation of error
-                .withKI(frc.robot.Constants.Intake.gains.kI())      // V per mechanism rotation-second
-                .withKD(frc.robot.Constants.Intake.gains.kD())      // V per mechanism rotation/second
-                .withKG(frc.robot.Constants.Intake.gains.kG())      // V gravity feedforward (Arm_Cosine)
-                .withKS(frc.robot.Constants.Intake.gains.kS());     // V static friction feedforward
-
         // Motor configuration
         config.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
         config.Feedback.SensorToMechanismRatio = frc.robot.Constants.Intake.sensorToMechanismRatio;
 
-        // Slot0 PID from config
-        config.Slot0.kP = pid.kP;
-        config.Slot0.kI = pid.kI;
-        config.Slot0.kD = pid.kD;
-        config.Slot0.kG = pid.kG;
-        config.Slot0.kS = pid.kS;
+        // Slot0 PID from config (units in rebuilt.conf), re-applied by configMotor() when tuned
+        PidGains gains = frc.robot.Constants.Intake.gains();
+        config.Slot0.kP = gains.kP();
+        config.Slot0.kI = gains.kI();
+        config.Slot0.kD = gains.kD();
+        config.Slot0.kG = gains.kG();
+        config.Slot0.kS = gains.kS();
         config.Slot0.GravityType = GravityTypeValue.Arm_Cosine;
 
         // MotionMagic profile constraints (units: mechanism rotations per second)
@@ -142,6 +133,9 @@ public class Intake extends StormSubsystem {
         currentLimits.StatorCurrentLimit = frc.robot.Constants.Intake.statorCurrentLimit;
         currentLimits.StatorCurrentLimitEnable = true;
         updownIntakeMotor.getConfigurator().apply(currentLimits);
+
+        // Re-apply the gains when they're tuned from the dashboard (Tunables/Intake/gains)
+        frc.robot.Constants.Intake.onTune(this::configMotor);
 
         targetPosition = 0;
         updownVolts = 0;
@@ -166,13 +160,6 @@ public class Intake extends StormSubsystem {
         // Refreshes signals and logs Motors/upDownIntakeMotor/* and Motors/rollerIntakeMotor/*
         updownIntakeMotor.periodic();
         rollerIntakeMotor.periodic();
-
-        // Hot-tune PID if changed via dashboard
-        if (pid.isDirty()) {
-            configMotor();
-            pid.clearDirty();
-            console(String.valueOf(pid), 1);
-        }
 
         // Read position from cached signal (refreshed by updownIntakeMotor.periodic() above)
         currentPosition = updownIntakeMotor.getMotorPosition() * 360.0;
@@ -332,17 +319,19 @@ public class Intake extends StormSubsystem {
         }
     }
 
-    // Applies current PidConfig gains to motor Slot0 (for hot-tuning)
+    // Applies the current gains to motor Slot0 (runs again when they're tuned from the dashboard)
     private void configMotor() {
+        PidGains gains = frc.robot.Constants.Intake.gains();
         Slot0Configs slot0 = new Slot0Configs();
-        slot0.kP = pid.kP;
-        slot0.kI = pid.kI;
-        slot0.kD = pid.kD;
-        slot0.kG = pid.kG;
-        slot0.kS = pid.kS;
+        slot0.kP = gains.kP();
+        slot0.kI = gains.kI();
+        slot0.kD = gains.kD();
+        slot0.kG = gains.kG();
+        slot0.kS = gains.kS();
         slot0.GravityType = GravityTypeValue.Arm_Cosine;
         StatusCode code = updownIntakeMotor.getConfigurator().apply(slot0);
         if (!code.isOK()) console("configMotor FAILED [slot0]: " + code, 1);
+        else console("configMotor applied " + gains, 1);
     }
 
     // ===== Position Queries =====
@@ -374,10 +363,6 @@ public class Intake extends StormSubsystem {
     }
 
     // ===== Public API =====
-
-    public PidConfig getPidConfig() {
-        return pid;
-    }
 
     public void declareHome() {
         hasBeenHomed = true;

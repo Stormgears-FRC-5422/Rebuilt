@@ -2,7 +2,6 @@ package frc.robot.subsystems.drive.basicSwerve.config;
 
 import edu.wpi.first.math.geometry.Translation2d;
 import frc.robot.Constants.Drive;
-import frc.utils.pid.PidConfig;
 
 import static edu.wpi.first.units.Units.Inches;
 import static edu.wpi.first.units.Units.Meters;
@@ -20,8 +19,6 @@ public final class SwerveModuleConstants {
     public static final ModuleConfig blModuleConfig;
     public static final ModuleConfig brModuleConfig;
 
-    public static final PidConfig drivePidConfig;
-    public static final PidConfig steerPidConfig;
 
     public static ModuleConfig[] getOrderedModuleConfigs() {
         ModuleConfig[] configs = new ModuleConfig[NUM_MODULES];
@@ -43,20 +40,6 @@ public final class SwerveModuleConstants {
     }
 
     static {
-        // Initialize PID configs
-        drivePidConfig = new PidConfig()
-                .withKP(Drive.driveGains.kP())
-                .withKI(Drive.driveGains.kI())
-                .withKD(Drive.driveGains.kD())
-                .withKA(Drive.driveGains.kA())
-                .withKMinMax(Drive.driveKMin, Drive.driveKMax);
-
-        steerPidConfig = new PidConfig()
-                .withKP(Drive.steerGains.kP())
-                .withKI(Drive.steerGains.kI())
-                .withKD(Drive.steerGains.kD())
-                .withKA(Drive.steerGains.kA())
-                .withKMinMax(Drive.steerKMin, Drive.steerKMax);
 
         // Save some space with these convenience variables
         // Convert inches to meters for Translation2d

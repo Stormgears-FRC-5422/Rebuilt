@@ -10,7 +10,7 @@ import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.LinearVelocity;
 import frc.robot.Constants;
 import frc.robot.subsystems.drive.basicSwerve.config.ModuleConfig;
-import frc.utils.pid.PidConfig;
+import frc.utils.stormconfig.PidGains;
 import org.littletonrobotics.junction.Logger;
 
 import static edu.wpi.first.units.Units.Degrees;
@@ -53,8 +53,8 @@ public abstract class SwerveModuleBase {
     public final int index;
     public final ModuleConfig config;
     public final String name;
-    protected final PidConfig drivePidConfig;
-    protected final PidConfig steerPidConfig;
+    protected final PidGains driveGains;
+    protected final PidGains steerGains;
     public Angle steerOffset;
 
     // Control state (single state for entire module, implied by which control method was last called)
@@ -62,11 +62,11 @@ public abstract class SwerveModuleBase {
 
     // ==================== CONSTRUCTOR (Runs Once at Startup) ====================
 
-    public SwerveModuleBase(int index, ModuleConfig config, PidConfig drivePidConfig, PidConfig steerPidConfig) {
+    public SwerveModuleBase(int index, ModuleConfig config, PidGains driveGains, PidGains steerGains) {
         this.index = index;
         this.config = config;
-        this.drivePidConfig = drivePidConfig;
-        this.steerPidConfig = steerPidConfig;
+        this.driveGains = driveGains;
+        this.steerGains = steerGains;
         this.name = config.name;
         this.steerOffset = config.encoderOffset;
     }

@@ -38,7 +38,7 @@ import frc.robot.RobotState;
 import frc.robot.game.FieldConstants;
 import frc.utils.StormSubsystem;
 import frc.utils.stormconfig.Tunable;
-import frc.utils.pid.PidConfig;
+import frc.utils.stormconfig.PidGains;
 import org.littletonrobotics.junction.Logger;
 
 
@@ -59,7 +59,7 @@ public class ShooterHopper extends StormSubsystem {
     public final StormSparkMax sideMotorLeader;
     public final StormSparkMax sideMotorFollower;
 
-    private final PidConfig pid;
+    private boolean configPending;
     private final VelocityVoltage velocityVoltage = new VelocityVoltage(0).withSlot(0);
     private final VelocityTorqueCurrentFOC velocityTorqueFOC = new VelocityTorqueCurrentFOC(0).withSlot(0);
     private final VelocityVoltage followerVelocityVoltage = new VelocityVoltage(0).withSlot(0);
@@ -137,16 +137,6 @@ public class ShooterHopper extends StormSubsystem {
         leaderMotor.setNeutralMode(neutralMode);
         followerMotor.setNeutralMode(neutralMode);
 
-        // Initialize PID configs — pick gains based on control mode toggle
-        pid = new PidConfig()
-                .withKP(useTorqueFOC ? Shooter.shootGainsFoc.kP() : Shooter.shootGains.kP())
-                .withKI(useTorqueFOC ? Shooter.shootGainsFoc.kI() : Shooter.shootGains.kI())
-                .withKD(useTorqueFOC ? Shooter.shootGainsFoc.kD() : Shooter.shootGains.kD())
-                .withKV(useTorqueFOC ? Shooter.shootGainsFoc.kV() : Shooter.shootGains.kV())
-                .withKS(useTorqueFOC ? Shooter.shootGainsFoc.kS() : Shooter.shootGains.kS())
-                .withKA(useTorqueFOC ? Shooter.shootGainsFoc.kA() : Shooter.shootGains.kA())
-                .withKMinMax(Shooter.shootKMin, Shooter.shootKMax);
-
         // Parse shoot distance/speed lookup from properties into interpolating map
         double[] distances = Arrays.stream(Shooter.shootDistances.replaceAll("[{}]", "").split(","))
                 .mapToDouble(Double::parseDouble).toArray();
@@ -187,10 +177,12 @@ public class ShooterHopper extends StormSubsystem {
                 },
                 this));
 
-        // Apply gains immediately, then mark dirty so they're re-applied on the first
+        // Apply gains immediately, then mark pending so they're re-applied on the first
         // periodic() when CAN is reliably up (constructor call may silently fail).
+        // Dashboard tuning (Tunables/Shooter/...) marks them pending again.
         configMotor();
-        pid.setDirty();
+        configPending = true;
+        Shooter.onTune(() -> configPending = true);
     }
 
     public void stopShooter() {
@@ -342,10 +334,9 @@ public class ShooterHopper extends StormSubsystem {
             }
         }
 
-        if (pid.isDirty()) {
+        if (configPending) {
             configMotor();
-            pid.clearDirty();
-            console(String.valueOf(pid),1);
+            configPending = false;
         }
 
         double wc = Math.PI * Shooter.shooterWheelDiameterMeters;
@@ -370,32 +361,32 @@ public class ShooterHopper extends StormSubsystem {
         this.useRealDist = useRealDist;
     }
 
-    public PidConfig getPidConfig() {
-        return pid;
-    }
-
     void configMotor() {
         boolean ok = true;
+        // Pick gains based on control mode toggle
+        PidGains gains = useTorqueFOC ? Shooter.shootGainsFoc() : Shooter.shootGains();
+        double kMin = Shooter.shootKMin();
+        double kMax = Shooter.shootKMax();
         Slot0Configs slot0 = new Slot0Configs();
 
-        slot0.kP = pid.kP;
-        slot0.kI = pid.kI;
-        slot0.kD = pid.kD;
-        slot0.kS = pid.kS;
-        slot0.kV = pid.kV;
-        slot0.kA = pid.kA;
+        slot0.kP = gains.kP();
+        slot0.kI = gains.kI();
+        slot0.kD = gains.kD();
+        slot0.kS = gains.kS();
+        slot0.kV = gains.kV();
+        slot0.kA = gains.kA();
         ok &= checkApply(leaderMotor.getConfigurator().apply(slot0), "leader slot0");
         ok &= checkApply(followerMotor.getConfigurator().apply(slot0), "follower slot0");
 
         MotorOutputConfigs out = new MotorOutputConfigs();
-        out.PeakForwardDutyCycle = pid.kMax;
-        out.PeakReverseDutyCycle = pid.kMin;
+        out.PeakForwardDutyCycle = kMax;
+        out.PeakReverseDutyCycle = kMin;
         out.Inverted = InvertedValue.Clockwise_Positive; //used to invert
         out.NeutralMode = Shooter.coastMode ? NeutralModeValue.Coast : NeutralModeValue.Brake;
 
         MotorOutputConfigs followerOut = new MotorOutputConfigs();
-        followerOut.PeakForwardDutyCycle = pid.kMax;
-        followerOut.PeakReverseDutyCycle = pid.kMin;
+        followerOut.PeakForwardDutyCycle = kMax;
+        followerOut.PeakReverseDutyCycle = kMin;
         followerOut.Inverted = InvertedValue.CounterClockwise_Positive; // opposed to leader
         followerOut.NeutralMode = Shooter.coastMode ? NeutralModeValue.Coast : NeutralModeValue.Brake;
 
@@ -416,7 +407,7 @@ public class ShooterHopper extends StormSubsystem {
         ok &= checkApply(leaderMotor.getConfigurator().apply(out), "leader motorOutput");
 
         if (ok) {
-            console("configMotor applied successfully: " + pid, 1);
+            console("configMotor applied successfully: " + gains + ", kMin=" + kMin + ", kMax=" + kMax, 1);
         }
     }
     private boolean checkApply(StatusCode code, String context) {

@@ -46,7 +46,6 @@ import frc.robot.commands.intake.RunRoller;
 import frc.robot.commands.intake.SimpleRumble;
 import frc.robot.commands.intake.IntakeManual;
 import frc.robot.elastic.ElasticMotorController;
-import frc.robot.elastic.SingleMotorTuner;
 import frc.robot.joysticks.IllegalJoystickTypeException;
 import frc.robot.joysticks.RebuiltJoystick;
 import frc.robot.joysticks.RebuiltJoystickFactory;
@@ -86,8 +85,6 @@ public class RobotContainer {
     private Intake intake;
     private Climber climber;
     //elastic control
-    private SingleMotorTuner shooterTuner;
-    private SingleMotorTuner intakeTuner;
 
     // **********
     // Commands
@@ -128,10 +125,6 @@ public class RobotContainer {
         if (Toggles.useIntake) {
             console("Create intake");
             intake = new Intake();
-            if (Toggles.usePidTuner) {
-                intakeTuner = new SingleMotorTuner("IntakeArmPID", intake.getPidConfig())
-                    .withGravity();
-            }
         }
 
         if (Toggles.useClimber) {
@@ -147,10 +140,6 @@ public class RobotContainer {
         if (Toggles.useShooter) {
             console("Create shooter");
             shooterHopper = new ShooterHopper();
-            if (Toggles.usePidTuner) {
-                shooterTuner = new SingleMotorTuner("ShooterPID", shooterHopper.getPidConfig())
-                    .withOutputLimits();
-            }
         }
 
         if (Toggles.useLights) {
@@ -422,13 +411,6 @@ public class RobotContainer {
     }
 
     public void periodic() {
-        if (shooterTuner != null) {
-            shooterTuner.periodic();
-        }
-        if (intakeTuner != null) {
-            intakeTuner.periodic();
-        }
-
         if (Toggles.useShooter && shooterHopper != null) {
             ;;;
         }

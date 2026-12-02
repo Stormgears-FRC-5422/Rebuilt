@@ -5,8 +5,8 @@ import edu.wpi.first.math.kinematics.SwerveModulePosition;
 import edu.wpi.first.math.kinematics.SwerveModuleState;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.LinearVelocity;
+import frc.robot.Constants;
 import frc.robot.subsystems.drive.basicSwerve.config.ModuleConfig;
-import frc.utils.pid.PidConfig;
 import frc.robot.subsystems.drive.basicSwerve.config.SwerveModuleConstants;
 
 import static edu.wpi.first.units.Units.MetersPerSecond;
@@ -22,40 +22,23 @@ public class SwerveModuleGroup {
     final int NUM_MODULES = SwerveModuleConstants.NUM_MODULES;
 
     final SwerveModuleBase[] swerveModules;
-    final PidConfig drivePidConfig;
-    final PidConfig steerPidConfig;
 
     public SwerveModuleGroup() {
         ModuleConfig[] moduleConfigs = SwerveModuleConstants.getOrderedModuleConfigs();
-
-        drivePidConfig = SwerveModuleConstants.drivePidConfig;
-        steerPidConfig = SwerveModuleConstants.steerPidConfig;
 
         swerveModules = new SwerveModuleBase[NUM_MODULES];
         for (int i = 0; i < NUM_MODULES; i++) {
             swerveModules[i] = SwerveModuleFactory.createModule(
                     i,
                     moduleConfigs[i],
-                    drivePidConfig,
-                    steerPidConfig);
+                    Constants.Drive.driveGains,
+                    Constants.Drive.steerGains);
         }
     }
 
     public void periodic() {
         for (SwerveModuleBase module : swerveModules) {
             module.periodic();
-        }
-
-        // The above loop updates the modules based on the pidConfig if dirty.
-        // We need all the modules to see the dirty setting, so here we mark that as done
-        if (drivePidConfig.isDirty()) {
-            drivePidConfig.clearDirty();
-            System.out.println(drivePidConfig);
-        }
-
-        if (steerPidConfig.isDirty()) {
-            steerPidConfig.clearDirty();
-            System.out.println(steerPidConfig);
         }
     }
 
