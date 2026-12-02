@@ -1,6 +1,6 @@
 package frc.utils.configfile;
 
-import frc.utils.pid.DashboardTuner;
+import frc.utils.dashboard.ElasticTable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -11,7 +11,7 @@ import java.util.Objects;
  * Elastic dashboard. Each option is published to NetworkTables and can be
  * configured through Elastic widgets.
  */
-public class OptionsController extends DashboardTuner {
+public class OptionsController extends ElasticTable {
 
     private final List<Option<?>> options = new ArrayList<>();
     private boolean initialized = false;

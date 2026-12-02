@@ -1,5 +1,6 @@
 package frc.utils.pid;
 
+import frc.utils.dashboard.ElasticTable;
 import edu.wpi.first.networktables.DoublePublisher;
 import edu.wpi.first.networktables.DoubleSubscriber;
 import edu.wpi.first.networktables.NetworkTable;
@@ -33,7 +34,7 @@ public final class PidTuningGroup {
     private final String prefix;
     private final PidConfig config;
 
-    public PidTuningGroup(DashboardTuner tuner, String prefix, PidConfig config) {
+    public PidTuningGroup(ElasticTable tuner, String prefix, PidConfig config) {
         this.config = config;
         this.table = tuner.getTable();
         this.prefix = prefix.isEmpty() ? "" : prefix + "/";
