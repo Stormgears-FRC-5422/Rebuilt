@@ -441,6 +441,22 @@ the gains as Text Displays and Apply as a Toggle Button; the robot resets Apply 
 
 Dashboard changes are **not saved**. When you find good values, copy them into the `.conf` file.
 
+Some tunables don't belong in a config file at all, like a "HOME THE INTAKE" button or a test
+speed whose starting value never changes per robot. Make those in code with
+**[TunableTable.java](TunableTable.java)**:
+
+```java
+private final TunableTable table = new TunableTable("MotorTester");
+public final Tunable<Boolean> homeIntake = table.bool("homeIntake", false);
+public final Tunable<Double> testSpeed = table.number("testSpeed", 0.2);
+```
+
+They are ordinary `Tunable`s, shown under `Tunables/MotorTester/homeIntake` and so on, with
+`get()`, `set()` and `onTune` working as above. A table named like a config section (e.g. `TURRET`)
+shares that section's `onTune`. Keys can't contain `.`. This is a stopgap: WPILib 2027 formally
+introduces tunables, and when we move to it `TunableTable` will be updated or replaced by WPILib's
+own way of making tunables in code.
+
 WPILib 2027 adds its own tunables. When we switch, only `TunableBackend` should need rewriting;
 robot code and `Constants` stay the same.
 
