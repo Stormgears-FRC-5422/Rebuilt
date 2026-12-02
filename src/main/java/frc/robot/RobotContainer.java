@@ -8,7 +8,6 @@ import java.util.ArrayList;
 import java.util.Optional;
 
 import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.Timer;
 import frc.robot.elastic.GameDataDashboard;
@@ -463,7 +462,7 @@ public class RobotContainer {
         Pose2d initialPose;
         if (Constants.Debug.debug && !robotState.getAlliance().equals(RobotState.StateAlliance.MISSING)) {
             // Use debug pose settings, remapped for alliance
-            Pose2d bluePose = new Pose2d(Constants.Debug.initPoseX, Constants.Debug.initPoseY, Rotation2d.fromDegrees(Constants.Debug.initPoseDegrees));
+            Pose2d bluePose = Constants.Debug.initPose;
             initialPose = RebuiltField.remapPose(bluePose, robotState.getAlliance());
         } else {
             // Default pose - AutoChooser should set the pose itself for matches
