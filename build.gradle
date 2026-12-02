@@ -80,6 +80,7 @@ dependencies {
     annotationProcessor wpi.java.deps.wpilibAnnotations()
     implementation wpi.java.deps.wpilib()
     implementation wpi.java.vendor.java()
+    implementation 'com.typesafe:config:1.4.3'
 
     roborioDebug wpi.java.deps.wpilibJniDebug(wpi.platforms.roborio)
     roborioDebug wpi.java.vendor.jniDebug(wpi.platforms.roborio)
@@ -160,14 +161,23 @@ sourceSets {
             srcDir 'src/generate/java'
         }
     }
+    // The tests also compile the generator (against the robot's own stormconfig classes), so they can test it
+    test {
+        java {
+            srcDir 'src/generate/java'
+        }
+    }
 }
 
 task compileGeneratorCode(type: JavaCompile) {
-    source = sourceSets.generate.java
+    // The generator shares the config type rules with the robot code, so both always agree
+    source = sourceSets.generate.java + fileTree('src/main/java').matching {
+        include 'frc/utils/stormconfig/ConfigTypes.java', 'frc/utils/stormconfig/ConfigSchema.java',
+                'frc/utils/stormconfig/ConfigProject.java', 'frc/utils/stormconfig/PidGains.java'
+    }
     classpath = configurations.runtimeClasspath
 
-    destinationDir = file("$buildDir/myGeneratorCode")
-    outputs.dir destinationDir
+    destinationDirectory = layout.buildDirectory.dir("myGeneratorCode")
 }
 
 // Task to run the generator
