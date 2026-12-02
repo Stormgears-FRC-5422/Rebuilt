@@ -13,7 +13,6 @@ import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import frc.robot.Constants.ButtonBoard;
 import frc.robot.Constants.Drive;
 import frc.robot.Constants.Toggles;
-import frc.robot.Options.DriveOptions;
 import frc.robot.joysticks.RebuiltJoystick;
 import frc.robot.subsystems.drive.DrivetrainBase;
 import frc.utils.StormCommand;
@@ -29,8 +28,6 @@ public class JoyStickDrive extends StormCommand {
     private SlewRateLimiter xScaleLimiter;
     private SlewRateLimiter yScaleLimiter;
     private SlewRateLimiter omegaScaleLimiter;
-
-    private DriveOptions options;
 
     // Note that we want the joystick to mostly work even if there is no drive.
     // So this won't really do anything if the drivetrain is NULL, but it will log.
@@ -50,11 +47,9 @@ public class JoyStickDrive extends StormCommand {
         omegaSupplier = joystick::getOmegaSpeed;
         turboSupplier = joystick::getTurbo;
 
-        options = DriveOptions.create();
-
         // Field-relative when option is enabled AND trigger is NOT pressed
         // Trigger pressed = robot-relative override
-        fieldRelativeSupplier = () -> options.useFieldRelative.get() && !joystick.getRobotRelative();
+        fieldRelativeSupplier = () -> Drive.useFieldRelative() && !joystick.getRobotRelative();
     }
 
     @Override
@@ -74,7 +69,7 @@ public class JoyStickDrive extends StormCommand {
         double y = tySupplier.getAsDouble();
         double omega = omegaSupplier.getAsDouble();
 
-        if (Drive.useTurbo) {
+        if (Drive.useTurbo()) {
             if (turboSupplier.getAsDouble() <= 0.2) {
                 drivetrain.setDriveSpeedScale(Drive.precisionSpeedScale);
             } else {

@@ -44,7 +44,7 @@ public class CollisionManager {
 
         this.detector = new CollisionDetector(robotLengthInches, robotWidthInches);
         this.lastValidPose = new Pose2d();
-        this.visualizationEnabled = Constants.Collision.visualizeObstacles;
+        this.visualizationEnabled = Constants.Collision.visualizeObstacles();
 
         if (visualizationEnabled) {
             // Publish obstacles to the same "Pose" NetworkTable as robot pose

@@ -24,6 +24,14 @@ public class Telemetry {
     public Telemetry(double maxSpeed) {
         MaxSpeed = maxSpeed;
         SignalLogger.start();
+
+        // Register the module widgets once. After this, setAngle/setLength publish directly.
+        // Do NOT call SmartDashboard from telemeterize(): CTRE runs it on the odometry thread
+        // while holding its state lock, and the main loop holds the SmartDashboard lock while
+        // the "Swerve Drive" widget calls getState() -- calling both deadlocks the robot.
+        for (int i = 0; i < m_moduleMechanisms.length; ++i) {
+            SmartDashboard.putData("Module " + i, m_moduleMechanisms[i]);
+        }
     }
 
     /* What to publish over networktables for telemetry */
@@ -110,8 +118,6 @@ public class Telemetry {
             m_moduleSpeeds[i].setAngle(state.ModuleStates[i].angle);
             m_moduleDirections[i].setAngle(state.ModuleStates[i].angle);
             m_moduleSpeeds[i].setLength(state.ModuleStates[i].speedMetersPerSecond / (2 * MaxSpeed));
-
-            SmartDashboard.putData("Module " + i, m_moduleMechanisms[i]);
         }
     }
 }

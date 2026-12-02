@@ -8,7 +8,6 @@ import java.util.ArrayList;
 import java.util.Optional;
 
 import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.Timer;
 import frc.robot.elastic.GameDataDashboard;
@@ -45,9 +44,7 @@ import frc.robot.commands.intake.IntakeHome;
 import frc.robot.commands.intake.RunRoller;
 import frc.robot.commands.intake.SimpleRumble;
 import frc.robot.commands.intake.IntakeManual;
-import frc.robot.Options.ShooterOptions;
 import frc.robot.elastic.ElasticMotorController;
-import frc.robot.elastic.SingleMotorTuner;
 import frc.robot.joysticks.IllegalJoystickTypeException;
 import frc.robot.joysticks.RebuiltJoystick;
 import frc.robot.joysticks.RebuiltJoystickFactory;
@@ -87,8 +84,6 @@ public class RobotContainer {
     private Intake intake;
     private Climber climber;
     //elastic control
-    private SingleMotorTuner shooterTuner;
-    private SingleMotorTuner intakeTuner;
 
     // **********
     // Commands
@@ -129,10 +124,6 @@ public class RobotContainer {
         if (Toggles.useIntake) {
             console("Create intake");
             intake = new Intake();
-            if (Toggles.usePidTuner) {
-                intakeTuner = new SingleMotorTuner("IntakeArmPID", intake.getPidConfig())
-                    .withGravity();
-            }
         }
 
         if (Toggles.useClimber) {
@@ -148,10 +139,6 @@ public class RobotContainer {
         if (Toggles.useShooter) {
             console("Create shooter");
             shooterHopper = new ShooterHopper();
-            if (Toggles.usePidTuner) {
-                shooterTuner = new SingleMotorTuner("ShooterPID", shooterHopper.getPidConfig())
-                    .withOutputLimits();
-            }
         }
 
         if (Toggles.useLights) {
@@ -205,7 +192,7 @@ public class RobotContainer {
             new Trigger(() -> elasticMotorController.zeroModule2Steer.get())
                 .onTrue(Commands.runOnce(() -> {
                     drivetrain.seedTurnEncoder(2);
-                    elasticMotorController.zeroModule2Steer.setValue(false);
+                    elasticMotorController.zeroModule2Steer.set(false);
                     System.out.println("RobotContainer : Module 2 steer encoder zeroed");
                 }));
         }
@@ -213,10 +200,10 @@ public class RobotContainer {
         if (Toggles.useIntake) {
             new Trigger(() -> elasticMotorController.homeIntake.get())
                 .whileTrue(new IntakeHome(intake)
-                    .finallyDo(() -> elasticMotorController.homeIntake.setValue(false)));
+                    .finallyDo(() -> elasticMotorController.homeIntake.set(false)));
 
             Trigger intakeRunTrigger1 = new Trigger(() -> firstJoystick.getIntakeRun());
-            if (Constants.Intake.toggleableIntakeButton) {
+            if (Constants.Intake.toggleableIntakeButton()) {
                 intakeRunTrigger1.toggleOnTrue(new RunRoller(intake, true));
             } else {
                 intakeRunTrigger1.whileTrue(new RunRoller(intake, true));
@@ -264,18 +251,17 @@ public class RobotContainer {
         if (shooterHopper != null) {
             new Trigger(() -> elasticMotorController.shootButton.get())
                 .whileTrue(new ShootCommand(shooterHopper, true)
-                    .finallyDo(() -> elasticMotorController.shootButton.setValue(false)));
+                    .finallyDo(() -> elasticMotorController.shootButton.set(false)));
 
             // SysId characterization toggles (dashboard options)
-            ShooterOptions sysIdOpts = ShooterOptions.create();
-            new Trigger(() -> sysIdOpts.sysIdQuasistaticFwd.get())
-                .whileTrue(shooterHopper.sysIdQuasistatic(SysIdRoutine.Direction.kForward, sysIdOpts.sysIdQuasistaticFwd));
-            new Trigger(() -> sysIdOpts.sysIdQuasistaticRev.get())
-                .whileTrue(shooterHopper.sysIdQuasistatic(SysIdRoutine.Direction.kReverse, sysIdOpts.sysIdQuasistaticRev));
-            new Trigger(() -> sysIdOpts.sysIdDynamicFwd.get())
-                .whileTrue(shooterHopper.sysIdDynamic(SysIdRoutine.Direction.kForward, sysIdOpts.sysIdDynamicFwd));
-            new Trigger(() -> sysIdOpts.sysIdDynamicRev.get())
-                .whileTrue(shooterHopper.sysIdDynamic(SysIdRoutine.Direction.kReverse, sysIdOpts.sysIdDynamicRev));
+            new Trigger(() -> Constants.Shooter.sysIdQuasistaticFwd())
+                .whileTrue(shooterHopper.sysIdQuasistatic(SysIdRoutine.Direction.kForward, Constants.Shooter.TUNABLE.sysIdQuasistaticFwd));
+            new Trigger(() -> Constants.Shooter.sysIdQuasistaticRev())
+                .whileTrue(shooterHopper.sysIdQuasistatic(SysIdRoutine.Direction.kReverse, Constants.Shooter.TUNABLE.sysIdQuasistaticRev));
+            new Trigger(() -> Constants.Shooter.sysIdDynamicFwd())
+                .whileTrue(shooterHopper.sysIdDynamic(SysIdRoutine.Direction.kForward, Constants.Shooter.TUNABLE.sysIdDynamicFwd));
+            new Trigger(() -> Constants.Shooter.sysIdDynamicRev())
+                .whileTrue(shooterHopper.sysIdDynamic(SysIdRoutine.Direction.kReverse, Constants.Shooter.TUNABLE.sysIdDynamicRev));
         }
 
         // --- Diagnostic triggers ---
@@ -285,25 +271,25 @@ public class RobotContainer {
                         elasticMotorController.diagShooter::get,
                         elasticMotorController.diagHopper::get)
                     .finallyDo(() -> {
-                        elasticMotorController.diagShooter.setValue(false);
-                        elasticMotorController.diagHopper.setValue(false);
+                        elasticMotorController.diagShooter.set(false);
+                        elasticMotorController.diagHopper.set(false);
                     }));
         }
 
         if (intake != null) {
             new Trigger(() -> elasticMotorController.diagIntakeRoller.get())
                 .whileTrue(new IntakeRollerDiagnostic(intake)
-                    .finallyDo(() -> elasticMotorController.diagIntakeRoller.setValue(false)));
+                    .finallyDo(() -> elasticMotorController.diagIntakeRoller.set(false)));
 
             new Trigger(() -> elasticMotorController.diagIntakeUpDown.get())
                 .whileTrue(new IntakePositionDiagnostic(intake)
-                    .finallyDo(() -> elasticMotorController.diagIntakeUpDown.setValue(false)));
+                    .finallyDo(() -> elasticMotorController.diagIntakeUpDown.set(false)));
         }
 
         if (shooterHopper != null && intake != null) {
             new Trigger(() -> elasticMotorController.systemCheck.get())
                 .whileTrue(new SystemCheck(shooterHopper, intake)
-                    .finallyDo(() -> elasticMotorController.systemCheck.setValue(false)));
+                    .finallyDo(() -> elasticMotorController.systemCheck.set(false)));
         }
 
         // --- Game data overrides ---
@@ -344,7 +330,9 @@ public class RobotContainer {
 
             drivetrain.setDefaultCommand(driveWithFirstJoystick);
             new Trigger(() -> firstJoystick.resetGyro()).onTrue(new InstantCommand(() -> drivetrain.resetOrientation()));
-            new Trigger(() -> ShooterOptions.create().moveWhileShoot.get()).whileTrue(new MoveWhileShoot(drivetrain, firstJoystick, shooterHopper));
+            if (shooterHopper != null) {
+                new Trigger(() -> Constants.Shooter.moveWhileShoot()).whileTrue(new MoveWhileShoot(drivetrain, firstJoystick, shooterHopper));
+            }
             new Trigger(() -> firstJoystick.wheelRadiusCharacterization())
                 .onTrue(DriveCommands.wheelRadiusCharacterization(drivetrain));
 
@@ -377,7 +365,7 @@ public class RobotContainer {
                 .onTrue(new IntakeGoToPosition(intake, Constants.Intake.intakingAngle));
 
             Trigger intakeRunTrigger2 = new Trigger(() -> secondJoystick.getIntakeRun());
-            if (Constants.Intake.toggleableIntakeButton) {
+            if (Constants.Intake.toggleableIntakeButton()) {
                 intakeRunTrigger2.toggleOnTrue(new RunRoller(intake, true));
             } else {
                 intakeRunTrigger2.whileTrue(new RunRoller(intake, true));
@@ -424,13 +412,6 @@ public class RobotContainer {
     }
 
     public void periodic() {
-        if (shooterTuner != null) {
-            shooterTuner.periodic();
-        }
-        if (intakeTuner != null) {
-            intakeTuner.periodic();
-        }
-
         if (Toggles.useShooter && shooterHopper != null) {
             ;;;
         }
@@ -481,7 +462,7 @@ public class RobotContainer {
         Pose2d initialPose;
         if (Constants.Debug.debug && !robotState.getAlliance().equals(RobotState.StateAlliance.MISSING)) {
             // Use debug pose settings, remapped for alliance
-            Pose2d bluePose = new Pose2d(Constants.Debug.initPoseX, Constants.Debug.initPoseY, Rotation2d.fromDegrees(Constants.Debug.initPoseDegrees));
+            Pose2d bluePose = Constants.Debug.initPose;
             initialPose = RebuiltField.remapPose(bluePose, robotState.getAlliance());
         } else {
             // Default pose - AutoChooser should set the pose itself for matches

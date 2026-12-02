@@ -14,7 +14,7 @@ import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.LinearVelocity;
 import frc.robot.Constants;
 import frc.robot.subsystems.drive.basicSwerve.config.ModuleConfig;
-import frc.utils.pid.PidConfig;
+import frc.utils.stormconfig.PidGains;
 
 import static edu.wpi.first.units.Units.Degrees;
 import static edu.wpi.first.units.Units.Meters;
@@ -60,8 +60,8 @@ public class SparkMaxSwerveModule extends SwerveModuleBase {
 
     // ==================== CONSTRUCTOR (Runs Once at Startup) ====================
 
-    public SparkMaxSwerveModule(int index, ModuleConfig moduleConfig, PidConfig drivePidConfig, PidConfig steerPidConfig) {
-        super(index, moduleConfig, drivePidConfig, steerPidConfig);
+    public SparkMaxSwerveModule(int index, ModuleConfig moduleConfig, PidGains driveGains, PidGains steerGains) {
+        super(index, moduleConfig, driveGains, steerGains);
 
         // CANcoder setup
         steerCANCoder = new CANcoder(config.encoderID);
@@ -111,13 +111,13 @@ public class SparkMaxSwerveModule extends SwerveModuleBase {
         driveConfig.apply(driveEncoderConfig);
 
         // Auto-calculate feedforward gain (kV is in volts per m/s)
-        drivePidConfig.kV = 1.0 / getMaxLinearVelocity().in(MetersPerSecond);
+        double driveKV = 1.0 / getMaxLinearVelocity().in(MetersPerSecond);
 
         // PID configuration
         driveConfig.closedLoop
-                .p(drivePidConfig.kP).i(drivePidConfig.kI).d(drivePidConfig.kD)
-                .outputRange(drivePidConfig.kMin, drivePidConfig.kMax);
-        driveConfig.closedLoop.feedForward.kV(drivePidConfig.kV);
+                .p(driveGains.kP()).i(driveGains.kI()).d(driveGains.kD())
+                .outputRange(Constants.Drive.driveKMin, Constants.Drive.driveKMax);
+        driveConfig.closedLoop.feedForward.kV(driveKV);
 
         // Apply configuration with parameter persistence
         REVLibError error = driveMotor.configure(driveConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
@@ -147,13 +147,12 @@ public class SparkMaxSwerveModule extends SwerveModuleBase {
         steerConfig.apply(steerEncoderConfig);
 
         // PID configuration
-        steerPidConfig.kV = 0;  // No feedforward for position control
         steerConfig.closedLoop
-                .p(steerPidConfig.kP).i(steerPidConfig.kI).d(steerPidConfig.kD)
-                .outputRange(steerPidConfig.kMin, steerPidConfig.kMax)
+                .p(steerGains.kP()).i(steerGains.kI()).d(steerGains.kD())
+                .outputRange(Constants.Drive.steerKMin, Constants.Drive.steerKMax)
                 .positionWrappingEnabled(true)        // Enable continuous rotation (0° = 360°)
                 .positionWrappingInputRange(-180, 180);  // Define wrapping range
-        steerConfig.closedLoop.feedForward.kV(steerPidConfig.kV);
+        steerConfig.closedLoop.feedForward.kV(0);  // No feedforward for position control
 
         // Apply configuration with parameter persistence
         REVLibError error = steerMotor.configure(steerConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
@@ -165,9 +164,9 @@ public class SparkMaxSwerveModule extends SwerveModuleBase {
         }
 
         // Log configured PID gains for diagnostic purposes
-        console("Steer PID - kP: " + steerPidConfig.kP +
-                ", kI: " + steerPidConfig.kI +
-                ", kD: " + steerPidConfig.kD);
+        console("Steer PID - kP: " + steerGains.kP() +
+                ", kI: " + steerGains.kI() +
+                ", kD: " + steerGains.kD());
     }
 
     private void syncSteerEncoderWithCancoder() {
@@ -218,15 +217,7 @@ public class SparkMaxSwerveModule extends SwerveModuleBase {
         telemetry();
 
         // 4. DYNAMIC RECONFIGURATION (if needed)
-        // Check if PID gains or config have been changed at runtime
-        if (steerPidConfig.isDirty()) {
-            updatePidConfig(steerConfig, steerMotor, steerPidConfig, "Steer");
-            steerPidConfig.clearDirty();
-        }
-        if (drivePidConfig.isDirty()) {
-            updatePidConfig(driveConfig, driveMotor, drivePidConfig, "Drive");
-            drivePidConfig.clearDirty();
-        }
+        // Check if config has been changed at runtime
         if (config.isDirty()) {
             configureDriveMotor();
             configureSteerMotor();
@@ -295,26 +286,6 @@ public class SparkMaxSwerveModule extends SwerveModuleBase {
         double wheelRotations = motorRotations / config.driveRatio;
         double circumference = Math.PI * config.wheelDiameter.in(Meters);
         return wheelRotations * circumference;
-    }
-
-    /**
-     * Update PID configuration at runtime (for dynamic tuning).
-     * Called when PID gains are changed via NetworkTables or dashboard.
-     */
-    private void updatePidConfig(SparkMaxConfig sparkConfig, SparkMax motor, PidConfig pid, String motorType) {
-        // Apply updated PID gains
-        sparkConfig.closedLoop.p(pid.kP).i(pid.kI).d(pid.kD)
-                .outputRange(pid.kMin, pid.kMax);
-        sparkConfig.closedLoop.feedForward.kV(pid.kV);
-
-        // Apply configuration without resetting safe parameters
-        REVLibError error = motor.configure(sparkConfig, ResetMode.kNoResetSafeParameters, PersistMode.kPersistParameters);
-
-        if (error == REVLibError.kOk) {
-            console(motorType + " motor PID updated: " + pid);
-        } else {
-            console("WARNING: " + motorType + " motor PID update failed: " + error);
-        }
     }
 
     // ==================== SIMULATION ====================

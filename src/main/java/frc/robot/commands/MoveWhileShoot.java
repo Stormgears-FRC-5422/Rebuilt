@@ -15,7 +15,6 @@ import frc.robot.Constants.Drive;
 import frc.robot.Constants.Shooter;
 import frc.robot.Constants.Toggles;
 import frc.robot.game.FieldConstants;
-import frc.robot.Options.DriveOptions;
 import frc.robot.RobotState;
 import frc.robot.joysticks.RebuiltJoystick;
 import frc.robot.subsystems.ShooterHopper;
@@ -34,7 +33,6 @@ public class MoveWhileShoot extends StormCommand {
     private final PIDController headingController;
     private SlewRateLimiter xScaleLimiter;
     private SlewRateLimiter yScaleLimiter;
-    private DriveOptions options;
 
     double goalAngle;
     private double previousGoalAngle;
@@ -49,11 +47,9 @@ public class MoveWhileShoot extends StormCommand {
         txSupplier = joystick::getWpiX;
         tySupplier = joystick::getWpiY;
         turboSupplier = joystick::getTurbo;
+        fieldRelativeSupplier = () -> Drive.useFieldRelative() && !joystick.getRobotRelative();
 
-        options = DriveOptions.create();
-        fieldRelativeSupplier = () -> options.useFieldRelative.get() && !joystick.getRobotRelative();
-
-        headingController = new PIDController(Drive.targetKPvcmd, Drive.targetKIvcmd, Drive.targetKDvcmd);
+        headingController = new PIDController(Drive.targetGains.kP(), Drive.targetGains.kI(), Drive.targetGains.kD());
         headingController.enableContinuousInput(-Math.PI, Math.PI);
         headingController.setTolerance(Math.toRadians(Drive.targetToleranceDegrees));
     }
@@ -78,7 +74,7 @@ public class MoveWhileShoot extends StormCommand {
         double x = txSupplier.getAsDouble();
         double y = tySupplier.getAsDouble();
 
-        if (Drive.useTurbo) {
+        if (Drive.useTurbo()) {
             if (turboSupplier.getAsDouble() <= 0.2) {
                 drivetrain.setDriveSpeedScale(Drive.precisionSpeedScale);
             } else {

@@ -1,6 +1,6 @@
 package frc.robot.commands.diagnostic;
 
-import frc.robot.Options.IntakeOptions;
+import frc.robot.Constants;
 import frc.robot.subsystems.Intake;
 import frc.robot.subsystems.Intake.IntakeState;
 import frc.robot.subsystems.Intake.MotionProfile;
@@ -22,7 +22,7 @@ public class IntakePositionDiagnostic extends StormCommand {
             if (!skip) console("Skipping — intake not homed");
             return;
         }
-        double position = IntakeOptions.create().diagnosticPosition.get();
+        double position = Constants.Intake.diagnosticPosition();
         intake.setMotionProfile(MotionProfile.MANUAL);
         intake.setTargetPosition(position);
         intake.setState(IntakeState.PID_MOTION);

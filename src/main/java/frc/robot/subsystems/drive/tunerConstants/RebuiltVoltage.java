@@ -31,14 +31,14 @@ public class RebuiltVoltage {
     // output type specified by SwerveModuleConstants.SteerMotorClosedLoopOutput
     // PID gains read from properties
     private static final Slot0Configs steerGains = new Slot0Configs()
-        .withKP(Constants.Drive.steerKP).withKI(Constants.Drive.steerKI).withKD(Constants.Drive.steerKD)
-        .withKS(Constants.Drive.steerKS).withKV(Constants.Drive.steerKV).withKA(Constants.Drive.steerKA)
+        .withKP(Constants.Drive.steerGains.kP()).withKI(Constants.Drive.steerGains.kI()).withKD(Constants.Drive.steerGains.kD())
+        .withKS(Constants.Drive.steerGains.kS()).withKV(Constants.Drive.steerGains.kV()).withKA(Constants.Drive.steerGains.kA())
         .withStaticFeedforwardSign(StaticFeedforwardSignValue.UseClosedLoopSign);
     // When using closed-loop control, the drive motor uses the control
     // output type specified by SwerveModuleConstants.DriveMotorClosedLoopOutput
     private static final Slot0Configs driveGains = new Slot0Configs()
-        .withKP(Constants.Drive.driveKP).withKI(Constants.Drive.driveKI).withKD(Constants.Drive.driveKD)
-        .withKS(Constants.Drive.driveKS);
+        .withKP(Constants.Drive.driveGains.kP()).withKI(Constants.Drive.driveGains.kI()).withKD(Constants.Drive.driveGains.kD())
+        .withKS(Constants.Drive.driveGains.kS());
 
     // The closed-loop output type to use for the steer motors;
     // This affects the PID/FF gains for the steer motors

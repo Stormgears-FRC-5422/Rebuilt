@@ -6,12 +6,12 @@ import edu.wpi.first.networktables.StringPublisher;
 import edu.wpi.first.wpilibj.DriverStation;
 import frc.robot.game.GameDataTracker;
 import frc.robot.game.GameDataTracker.ShiftInfo;
-import frc.utils.pid.DashboardTuner;
+import frc.utils.dashboard.ElasticTable;
 
 /**
  * Publishes game data state to Elastic dashboard under "Elastic/Co-Pilot Dashboard/".
  */
-public class GameDataDashboard extends DashboardTuner {
+public class GameDataDashboard extends ElasticTable {
 
     private final DoublePublisher matchTimePub;
     private final BooleanPublisher dataReceivedPub;

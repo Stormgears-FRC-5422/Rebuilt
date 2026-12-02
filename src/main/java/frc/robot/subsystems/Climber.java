@@ -44,7 +44,7 @@ public class Climber extends StormSubsystem {
         followerMotor.setControl(new Follower(leadMotor.getDeviceID(), MotorAlignmentValue.Opposed));
 
         config.Feedback.SensorToMechanismRatio = 16;
-        config.Slot0.kP = Constants.Climber.kP;
+        config.Slot0.kP = Constants.Climber.gains.kP();
         leadMotor.getConfigurator().apply(config);
         NeutralModeValue neutralMode = Constants.Climber.coastMode ? NeutralModeValue.Coast : NeutralModeValue.Brake;
         leadMotor.setNeutralMode(neutralMode);

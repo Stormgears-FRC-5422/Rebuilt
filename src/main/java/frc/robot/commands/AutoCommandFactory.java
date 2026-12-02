@@ -41,7 +41,8 @@ public class AutoCommandFactory {
 
     /** Returns the configured auto-shoot command with safety timeout. */
     private Command shootCmd() {
-        return Shooter.useAutoShoot
+        // Robots without a shooter don't configure the Shooter section, so don't read it there
+        return shooterHopper != null && Shooter.useAutoShoot
             ? new AutoShootCommand(shooterHopper, true).withTimeout(7)
             : new TimedShootCommand(shooterHopper, true, 7);
     }
