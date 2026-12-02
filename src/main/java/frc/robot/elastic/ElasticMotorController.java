@@ -1,80 +1,48 @@
 package frc.robot.elastic;
-import frc.utils.dashboard.Option;
-import frc.utils.dashboard.OptionsController;
-import frc.utils.dashboard.OptionsRegistry;
-public class ElasticMotorController extends OptionsController {
-  public final Option<Boolean> homeButton;
-  public final Option<Boolean> goToIdle;
-  public final Option<Boolean> rumble;
-  public final Option<Boolean> intakeDown;
-  public final Option<Boolean> intakeUp;
-  public final Option<Boolean> tester;
-  public final Option<Boolean> shootButton;
-  public final Option<Boolean> homeIntake;
-  public final Option<Boolean> visionCmd;
-  public final Option<Boolean> outtakeIntake;
-  public final Option<Boolean> outtakeShooter;
-  public final Option<Boolean> enabled;
-  public final Option<Double> motor1;
-  public final Option<Boolean> hopperIsEmpty;
-  public final Option<Boolean> alignNarrow;
-  // public final Option<Double> motor2;
-  // public final Option<String> lightState;
-  public final Option<Boolean> intakeGoToDegrees;
-  public final Option<Boolean> cruiseIntake;
+
+import frc.utils.stormconfig.Tunable;
+import frc.utils.stormconfig.TunableTable;
+
+/**
+ * Dashboard buttons for testing mechanisms, under Tunables/MotorTester. Commands bound to a button
+ * usually reset it with set(false) when they end.
+ */
+public class ElasticMotorController {
+  private final TunableTable table = new TunableTable("MotorTester");
+
+  public final Tunable<Boolean> cruiseIntake = table.bool("INTAKE CRUISE (SAFE)", false);
+  public final Tunable<Boolean> homeButton = table.bool("HOME THE INTAKE", false);
+  public final Tunable<Boolean> goToIdle = table.bool("INTAKE IDLE", false);
+  public final Tunable<Boolean> rumble = table.bool("RUMBLE", false);
+  public final Tunable<Boolean> intakeDown = table.bool("INTAKE DOWN", false);
+  public final Tunable<Boolean> intakeUp = table.bool("INTAKE UP", false);
+  public final Tunable<Boolean> tester = table.bool("wtv", false);
+  public final Tunable<Boolean> shootButton = table.bool("shoot", false);
+  public final Tunable<Boolean> homeIntake = table.bool("homeintake", false);
+  public final Tunable<Boolean> visionCmd = table.bool("vision cmd", false);
+  public final Tunable<Boolean> outtakeIntake = table.bool("outtake intake", false);
+  public final Tunable<Boolean> outtakeShooter = table.bool("outtakeshooter", false);
+  public final Tunable<Boolean> enabled = table.bool("Enabled", false);
+  public final Tunable<Double> motor1 = table.number("Motor 1 Output", 0.0);
+  public final Tunable<Boolean> hopperIsEmpty = table.bool("Toggle lights tester", false);
+  public final Tunable<Boolean> alignNarrow = table.bool("narrow", false);
+  public final Tunable<Boolean> intakeGoToDegrees = table.bool("go to position cmd", false);
+  // public final Tunable<String> lightState = table.string("Light State", "IDLE");
+  // public final Tunable<Double> motor2 = table.number("Motor 2 Output", 0.0);
 
   // Climber controls
-  public final Option<Boolean> homeClimber;
-  public final Option<Boolean> climberSequence;
-  public final Option<Boolean> climberManualUp;
-  public final Option<Boolean> climberManualDown;
+  public final Tunable<Boolean> homeClimber = table.bool("HOME CLIMBER", false);
+  public final Tunable<Boolean> climberSequence = table.bool("CLIMBER SEQUENCE", false);
+  public final Tunable<Boolean> climberManualUp = table.bool("CLIMBER MANUAL UP", false);
+  public final Tunable<Boolean> climberManualDown = table.bool("CLIMBER MANUAL DOWN", false);
 
   // Drive bypass controls
-  public final Option<Boolean> zeroModule2Steer;
+  public final Tunable<Boolean> zeroModule2Steer = table.bool("ZERO MODULE 2 STEER", false);
 
   // Diagnostic controls
-  public final Option<Boolean> diagShooter;
-  public final Option<Boolean> diagHopper;
-  public final Option<Boolean> diagIntakeRoller;
-  public final Option<Boolean> diagIntakeUpDown;
-  public final Option<Boolean> systemCheck;
-
-  public ElasticMotorController() {
-    super("Motor tester with elastic");
-
-    cruiseIntake = createBooleanOption("INTAKE CRUISE (SAFE)", false);
-    homeButton = createBooleanOption("HOME THE INTAKE", false);
-    goToIdle = createBooleanOption("INTAKE IDLE", false);
-    rumble = createBooleanOption("RUMBLE", false);
-    intakeDown = createBooleanOption("INTAKE DOWN", false);
-    intakeUp = createBooleanOption("INTAKE UP", false);
-    tester = createBooleanOption("wtv", false);
-    shootButton = createBooleanOption("shoot", false);
-    homeIntake = createBooleanOption("homeintake", false);
-    visionCmd = createBooleanOption("vision cmd", false);
-    outtakeIntake = createBooleanOption("outtake intake", false);
-    outtakeShooter = createBooleanOption("outtakeshooter", false);
-    enabled = createBooleanOption("Enabled", false);
-    motor1   = createNumberOption("Motor 1 Output", 0.0);
-    hopperIsEmpty = createBooleanOption("Toggle lights tester", false);
-    alignNarrow = createBooleanOption("narrow", false);
-    intakeGoToDegrees = createBooleanOption("go to position cmd", false);
-    // lightState = createStringOption("Light State", "IDLE");
-    // motor2   = createNumberOption("Motor 2 Output", 0.0);
-
-    homeClimber       = createBooleanOption("HOME CLIMBER", false);
-    climberSequence   = createBooleanOption("CLIMBER SEQUENCE", false);
-    climberManualUp   = createBooleanOption("CLIMBER MANUAL UP", false);
-    climberManualDown = createBooleanOption("CLIMBER MANUAL DOWN", false);
-
-    zeroModule2Steer   = createBooleanOption("ZERO MODULE 2 STEER", false);
-
-    diagShooter        = createBooleanOption("DIAG SHOOTER", false);
-    diagHopper         = createBooleanOption("DIAG HOPPER", false);
-    diagIntakeRoller   = createBooleanOption("DIAG INTAKE ROLLER", false);
-    diagIntakeUpDown   = createBooleanOption("DIAG INTAKE UPDOWN", false);
-    systemCheck        = createBooleanOption("SYSTEM CHECK", false);
-
-    OptionsRegistry.register(this);
-  }
+  public final Tunable<Boolean> diagShooter = table.bool("DIAG SHOOTER", false);
+  public final Tunable<Boolean> diagHopper = table.bool("DIAG HOPPER", false);
+  public final Tunable<Boolean> diagIntakeRoller = table.bool("DIAG INTAKE ROLLER", false);
+  public final Tunable<Boolean> diagIntakeUpDown = table.bool("DIAG INTAKE UPDOWN", false);
+  public final Tunable<Boolean> systemCheck = table.bool("SYSTEM CHECK", false);
 }

@@ -20,7 +20,6 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import frc.robot.RobotState.StatePeriod;
 import frc.robot.game.GameDataTracker;
-import frc.utils.dashboard.OptionsRegistry;
 import frc.utils.stormconfig.TunableBackend;
 
 public class Robot extends LoggedRobot {
@@ -127,7 +126,6 @@ public class Robot extends LoggedRobot {
     public void robotPeriodic() {
         iteration++;
 
-        OptionsRegistry.periodic();
         if (robotContainer != null) {
             robotContainer.periodic();
         }

@@ -193,7 +193,7 @@ public class RobotContainer {
             new Trigger(() -> elasticMotorController.zeroModule2Steer.get())
                 .onTrue(Commands.runOnce(() -> {
                     drivetrain.seedTurnEncoder(2);
-                    elasticMotorController.zeroModule2Steer.setValue(false);
+                    elasticMotorController.zeroModule2Steer.set(false);
                     System.out.println("RobotContainer : Module 2 steer encoder zeroed");
                 }));
         }
@@ -201,7 +201,7 @@ public class RobotContainer {
         if (Toggles.useIntake) {
             new Trigger(() -> elasticMotorController.homeIntake.get())
                 .whileTrue(new IntakeHome(intake)
-                    .finallyDo(() -> elasticMotorController.homeIntake.setValue(false)));
+                    .finallyDo(() -> elasticMotorController.homeIntake.set(false)));
 
             Trigger intakeRunTrigger1 = new Trigger(() -> firstJoystick.getIntakeRun());
             if (Constants.Intake.toggleableIntakeButton()) {
@@ -252,7 +252,7 @@ public class RobotContainer {
         if (shooterHopper != null) {
             new Trigger(() -> elasticMotorController.shootButton.get())
                 .whileTrue(new ShootCommand(shooterHopper, true)
-                    .finallyDo(() -> elasticMotorController.shootButton.setValue(false)));
+                    .finallyDo(() -> elasticMotorController.shootButton.set(false)));
 
             // SysId characterization toggles (dashboard options)
             new Trigger(() -> Constants.Shooter.sysIdQuasistaticFwd())
@@ -272,25 +272,25 @@ public class RobotContainer {
                         elasticMotorController.diagShooter::get,
                         elasticMotorController.diagHopper::get)
                     .finallyDo(() -> {
-                        elasticMotorController.diagShooter.setValue(false);
-                        elasticMotorController.diagHopper.setValue(false);
+                        elasticMotorController.diagShooter.set(false);
+                        elasticMotorController.diagHopper.set(false);
                     }));
         }
 
         if (intake != null) {
             new Trigger(() -> elasticMotorController.diagIntakeRoller.get())
                 .whileTrue(new IntakeRollerDiagnostic(intake)
-                    .finallyDo(() -> elasticMotorController.diagIntakeRoller.setValue(false)));
+                    .finallyDo(() -> elasticMotorController.diagIntakeRoller.set(false)));
 
             new Trigger(() -> elasticMotorController.diagIntakeUpDown.get())
                 .whileTrue(new IntakePositionDiagnostic(intake)
-                    .finallyDo(() -> elasticMotorController.diagIntakeUpDown.setValue(false)));
+                    .finallyDo(() -> elasticMotorController.diagIntakeUpDown.set(false)));
         }
 
         if (shooterHopper != null && intake != null) {
             new Trigger(() -> elasticMotorController.systemCheck.get())
                 .whileTrue(new SystemCheck(shooterHopper, intake)
-                    .finallyDo(() -> elasticMotorController.systemCheck.setValue(false)));
+                    .finallyDo(() -> elasticMotorController.systemCheck.set(false)));
         }
 
         // --- Game data overrides ---

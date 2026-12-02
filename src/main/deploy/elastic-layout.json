@@ -15,7 +15,7 @@
             "height": 128.0,
             "type": "Toggle Switch",
             "properties": {
-              "topic": "/Elastic/Motor tester with elastic/shoot",
+              "topic": "/Tunables/MotorTester/shoot",
               "period": 0.06,
               "data_type": "boolean"
             }
@@ -216,7 +216,7 @@
             "height": 128.0,
             "type": "Toggle Switch",
             "properties": {
-              "topic": "/Elastic/Motor tester with elastic/homeintake",
+              "topic": "/Tunables/MotorTester/homeintake",
               "period": 0.06,
               "data_type": "boolean"
             }
@@ -621,7 +621,7 @@
             "height": 128.0,
             "type": "Toggle Switch",
             "properties": {
-              "topic": "/Elastic/Motor tester with elastic/DIAG HOPPER",
+              "topic": "/Tunables/MotorTester/DIAG HOPPER",
               "period": 0.06,
               "data_type": "boolean"
             }
@@ -634,7 +634,7 @@
             "height": 128.0,
             "type": "Toggle Switch",
             "properties": {
-              "topic": "/Elastic/Motor tester with elastic/DIAG INTAKE ROLLER",
+              "topic": "/Tunables/MotorTester/DIAG INTAKE ROLLER",
               "period": 0.06,
               "data_type": "boolean"
             }
@@ -647,7 +647,7 @@
             "height": 128.0,
             "type": "Toggle Switch",
             "properties": {
-              "topic": "/Elastic/Motor tester with elastic/DIAG SHOOTER",
+              "topic": "/Tunables/MotorTester/DIAG SHOOTER",
               "period": 0.06,
               "data_type": "boolean"
             }
@@ -660,7 +660,7 @@
             "height": 128.0,
             "type": "Toggle Switch",
             "properties": {
-              "topic": "/Elastic/Motor tester with elastic/SYSTEM CHECK",
+              "topic": "/Tunables/MotorTester/SYSTEM CHECK",
               "period": 0.06,
               "data_type": "boolean"
             }
@@ -673,7 +673,7 @@
             "height": 128.0,
             "type": "Toggle Switch",
             "properties": {
-              "topic": "/Elastic/Motor tester with elastic/INTAKE UP",
+              "topic": "/Tunables/MotorTester/INTAKE UP",
               "period": 0.06,
               "data_type": "boolean"
             }

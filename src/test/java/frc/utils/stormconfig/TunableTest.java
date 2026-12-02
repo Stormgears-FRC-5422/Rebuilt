@@ -117,6 +117,36 @@ class TunableTest {
     }
 
     @Test
+    void codeDefinedTunablesWorkLikeConfigTunables() {
+        TunableTable table = new TunableTable("Panel");
+        Tunable<Boolean> button = table.bool("HOME THE INTAKE", false);
+        Tunable<Double> speed = table.number("speed", 0.5);
+        int[] calls = {0};
+        table.onTune(() -> calls[0]++);
+        TunableBackend.update();
+        assertEquals("Panel.HOME THE INTAKE", button.path());
+        assertEquals(0.5, NetworkTableInstance.getDefault().getTable("Tunables/Panel").getDoubleTopic("speed").subscribe(0).get());
+
+        // A dashboard button press reaches the value; code resets it, which isn't a tune
+        var pressed = NetworkTableInstance.getDefault().getTable("Tunables/Panel").getBooleanTopic("HOME THE INTAKE");
+        pressed.publish().set(true);
+        TunableBackend.update();
+        assertTrue(button.get());
+        assertEquals(1, calls[0]);
+
+        button.set(false);
+        TunableBackend.update();
+        assertFalse(pressed.subscribe(true).get(), "a value set in code is published");
+        assertEquals(1, calls[0]);
+
+        dashboard("Panel", "speed").set(0.8);
+        TunableBackend.update();
+        assertEquals(0.8, speed.get());
+
+        assertThrows(IllegalArgumentException.class, () -> table.bool("a.b", false));
+    }
+
+    @Test
     void aFailingCallbackDoesNotStopTheOthers() {
         StormConfig.Node n = node("D { X = 1, _tunables = [\"X\"] }");
         Tunable<Integer> x = n.tunable("D.X");

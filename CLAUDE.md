@@ -31,6 +31,7 @@ config.conf + robot .conf files  -->  ConfigGenerator (Gradle task)  -->  Consta
 - At startup `StormConfig` loads `config.conf` plus the robot's file, picked by MAC address (`stormconfig.robots` in `config.conf`), or by `robot = "file.conf"` in `/home/lvuser/.stormrc.conf`
 - A section whose keys this robot doesn't all set throws `MissingConfigException` when first used
 - Keys listed in a section's `_tunables` are editable from the dashboard; `TunableBackend.update()` runs in `robotPeriodic()`
+- Dashboard buttons/values not backed by config use `TunableTable` (e.g. `ElasticMotorController`); same `Tunable`s and backend, so WPILib 2027 tunables replace only `TunableBackend`
 - Code generator: `src/generate/java/frc/utils/generator/ConfigGenerator.java`; shared rules in `frc.utils.stormconfig`
 
 ### Subsystems (`frc.robot.subsystems`)
