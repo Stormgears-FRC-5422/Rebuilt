@@ -9,7 +9,6 @@ import edu.wpi.first.math.kinematics.SwerveModuleState;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.LinearVelocity;
 import frc.robot.Constants;
-import frc.robot.Options.DriveOptions;
 import frc.robot.subsystems.drive.basicSwerve.config.ModuleConfig;
 import frc.utils.pid.PidConfig;
 import org.littletonrobotics.junction.Logger;
@@ -56,7 +55,6 @@ public abstract class SwerveModuleBase {
     public final String name;
     protected final PidConfig drivePidConfig;
     protected final PidConfig steerPidConfig;
-    protected final DriveOptions options;
     public Angle steerOffset;
 
     // Control state (single state for entire module, implied by which control method was last called)
@@ -71,7 +69,6 @@ public abstract class SwerveModuleBase {
         this.steerPidConfig = steerPidConfig;
         this.name = config.name;
         this.steerOffset = config.encoderOffset;
-        this.options = DriveOptions.create();
     }
 
     // ==================== PERIODIC (Runs Every 20ms) ====================

@@ -45,7 +45,6 @@ import frc.robot.commands.intake.IntakeHome;
 import frc.robot.commands.intake.RunRoller;
 import frc.robot.commands.intake.SimpleRumble;
 import frc.robot.commands.intake.IntakeManual;
-import frc.robot.Options.ShooterOptions;
 import frc.robot.elastic.ElasticMotorController;
 import frc.robot.elastic.SingleMotorTuner;
 import frc.robot.joysticks.IllegalJoystickTypeException;
@@ -216,7 +215,7 @@ public class RobotContainer {
                     .finallyDo(() -> elasticMotorController.homeIntake.setValue(false)));
 
             Trigger intakeRunTrigger1 = new Trigger(() -> firstJoystick.getIntakeRun());
-            if (Constants.Intake.toggleableIntakeButton) {
+            if (Constants.Intake.toggleableIntakeButton()) {
                 intakeRunTrigger1.toggleOnTrue(new RunRoller(intake, true));
             } else {
                 intakeRunTrigger1.whileTrue(new RunRoller(intake, true));
@@ -267,15 +266,14 @@ public class RobotContainer {
                     .finallyDo(() -> elasticMotorController.shootButton.setValue(false)));
 
             // SysId characterization toggles (dashboard options)
-            ShooterOptions sysIdOpts = ShooterOptions.create();
-            new Trigger(() -> sysIdOpts.sysIdQuasistaticFwd.get())
-                .whileTrue(shooterHopper.sysIdQuasistatic(SysIdRoutine.Direction.kForward, sysIdOpts.sysIdQuasistaticFwd));
-            new Trigger(() -> sysIdOpts.sysIdQuasistaticRev.get())
-                .whileTrue(shooterHopper.sysIdQuasistatic(SysIdRoutine.Direction.kReverse, sysIdOpts.sysIdQuasistaticRev));
-            new Trigger(() -> sysIdOpts.sysIdDynamicFwd.get())
-                .whileTrue(shooterHopper.sysIdDynamic(SysIdRoutine.Direction.kForward, sysIdOpts.sysIdDynamicFwd));
-            new Trigger(() -> sysIdOpts.sysIdDynamicRev.get())
-                .whileTrue(shooterHopper.sysIdDynamic(SysIdRoutine.Direction.kReverse, sysIdOpts.sysIdDynamicRev));
+            new Trigger(() -> Constants.Shooter.sysIdQuasistaticFwd())
+                .whileTrue(shooterHopper.sysIdQuasistatic(SysIdRoutine.Direction.kForward, Constants.Shooter.TUNABLE.sysIdQuasistaticFwd));
+            new Trigger(() -> Constants.Shooter.sysIdQuasistaticRev())
+                .whileTrue(shooterHopper.sysIdQuasistatic(SysIdRoutine.Direction.kReverse, Constants.Shooter.TUNABLE.sysIdQuasistaticRev));
+            new Trigger(() -> Constants.Shooter.sysIdDynamicFwd())
+                .whileTrue(shooterHopper.sysIdDynamic(SysIdRoutine.Direction.kForward, Constants.Shooter.TUNABLE.sysIdDynamicFwd));
+            new Trigger(() -> Constants.Shooter.sysIdDynamicRev())
+                .whileTrue(shooterHopper.sysIdDynamic(SysIdRoutine.Direction.kReverse, Constants.Shooter.TUNABLE.sysIdDynamicRev));
         }
 
         // --- Diagnostic triggers ---
@@ -344,7 +342,7 @@ public class RobotContainer {
 
             drivetrain.setDefaultCommand(driveWithFirstJoystick);
             new Trigger(() -> firstJoystick.resetGyro()).onTrue(new InstantCommand(() -> drivetrain.resetOrientation()));
-            new Trigger(() -> ShooterOptions.create().moveWhileShoot.get()).whileTrue(new MoveWhileShoot(drivetrain, firstJoystick, shooterHopper));
+            new Trigger(() -> Constants.Shooter.moveWhileShoot()).whileTrue(new MoveWhileShoot(drivetrain, firstJoystick, shooterHopper));
             new Trigger(() -> firstJoystick.wheelRadiusCharacterization())
                 .onTrue(DriveCommands.wheelRadiusCharacterization(drivetrain));
 
@@ -377,7 +375,7 @@ public class RobotContainer {
                 .onTrue(new IntakeGoToPosition(intake, Constants.Intake.intakingAngle));
 
             Trigger intakeRunTrigger2 = new Trigger(() -> secondJoystick.getIntakeRun());
-            if (Constants.Intake.toggleableIntakeButton) {
+            if (Constants.Intake.toggleableIntakeButton()) {
                 intakeRunTrigger2.toggleOnTrue(new RunRoller(intake, true));
             } else {
                 intakeRunTrigger2.whileTrue(new RunRoller(intake, true));

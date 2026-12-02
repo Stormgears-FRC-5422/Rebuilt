@@ -38,7 +38,6 @@ import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.game.FieldConstants;
-import frc.robot.Options;
 import frc.robot.sensors.pose.PoseEstimator;
 import frc.robot.sensors.pose.WPILibPoseEstimator;
 import frc.robot.subsystems.OdometrySample;
@@ -64,8 +63,6 @@ public class AkitDrive extends DrivetrainBase {
     private final SysIdRoutine sysId;
     private final Alert gyroDisconnectedAlert =
         new Alert("Disconnected gyro, using kinematics as fallback.", AlertType.kError);
-
-    Options.DriveOptions driveOptions = Options.DriveOptions.create();
     private SwerveDriveKinematics kinematics = new SwerveDriveKinematics(getModuleTranslations());
     private Rotation2d rawGyroRotation = Rotation2d.kZero;
     private SwerveModulePosition[] lastModulePositions = // For delta tracking

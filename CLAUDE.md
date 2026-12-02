@@ -2,34 +2,36 @@
 
 ## Critical Rule: Constants Are Auto-Generated
 
-**NEVER edit `Constants.java` or `Options.java` directly.** They are auto-generated from property files by the Gradle build.
+**NEVER edit `Constants.java` directly.** It is generated from the `.conf` (HOCON) files in `src/main/deploy/` by the Gradle build. How it works: `src/main/java/frc/utils/stormconfig/README.md`.
 
 To add or change a constant:
-1. Edit the appropriate `.properties` file in `src/main/deploy/` (e.g., `rebuilt.properties`)
-2. Run `./gradlew build` -- the `generateCode` task regenerates `Constants.java` and `Options.java`
-3. Property format: `section.name = (type) value` where type is `boolean`, `number`, `int`, `String`, or `option`
+1. Edit `config.conf` (defaults for every robot) or a robot file (`rebuilt.conf`; `rebuilt.sim.conf` for sim-only overrides, which can't add keys)
+2. Run `./gradlew build` -- the `generateCode` task regenerates `Constants.java`, and config mistakes fail the build with file:line
+3. The value decides the type: `true` boolean, `42` int, `42.0` double (a double needs the decimal point), `"text"` String, `{ _type = PidGains, kP = 1.0 }` PidGains
 
 Example:
-```properties
-intake.myNewValue = (number) 42.0
-intake.myToggle = (boolean, option) true   # "option" makes it dashboard-tunable
+```hocon
+Intake.myNewValue = 42.0
+Intake.myToggle = true
+Intake._tunables = ["myToggle"]   # dashboard-tunable, under Tunables/Intake/myToggle
 ```
 
-After build, access via `Constants.Intake.myNewValue` or `IntakeOptions.create().myToggle.get()`.
+After build, access via `Constants.Intake.myNewValue`. Tunables are methods: `Constants.Intake.myToggle()`; `Constants.Intake.TUNABLE.myToggle` is the `Tunable` to `set()`; `Constants.Intake.onTune(...)` reacts to dashboard changes.
 
 ## Architecture Overview
 
 This is a WPILib command-based FRC robot project (Team 5422 - Stormgears).
 
-### Properties -> Constants Pipeline
+### Config -> Constants Pipeline
 
 ```
-rebuilt.properties  -->  ConstantGenerator (Gradle task)  -->  Constants.java + Options.java
+config.conf + robot .conf files  -->  ConfigGenerator (Gradle task)  -->  Constants.java
 ```
 
-- `StormProp` loads properties at runtime from `/home/lvuser/deploy/` on the RoboRIO
-- Properties tagged with `(option)` become dashboard-tunable `Option` objects in `Options.java`
-- Code generators live in `src/generate/java/frc/utils/generator/`
+- At startup `StormConfig` loads `config.conf` plus the robot's file, picked by MAC address (`stormconfig.robots` in `config.conf`), or by `robot = "file.conf"` in `/home/lvuser/.stormrc.conf`
+- A section whose keys this robot doesn't all set throws `MissingConfigException` when first used
+- Keys listed in a section's `_tunables` are editable from the dashboard; `TunableBackend.update()` runs in `robotPeriodic()`
+- Code generator: `src/generate/java/frc/utils/generator/ConfigGenerator.java`; shared rules in `frc.utils.stormconfig`
 
 ### Subsystems (`frc.robot.subsystems`)
 

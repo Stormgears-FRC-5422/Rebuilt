@@ -1,4 +1,4 @@
-package frc.utils.configfile;
+package frc.utils.dashboard;
 import edu.wpi.first.networktables.BooleanPublisher;
 import edu.wpi.first.networktables.BooleanSubscriber;
 import org.littletonrobotics.junction.Logger;

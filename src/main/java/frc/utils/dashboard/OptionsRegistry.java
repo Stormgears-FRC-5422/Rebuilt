@@ -1,4 +1,4 @@
-package frc.utils.configfile;
+package frc.utils.dashboard;
 
 import java.util.ArrayList;
 import java.util.HashMap;

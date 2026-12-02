@@ -16,7 +16,6 @@ import com.ctre.phoenix6.signals.NeutralModeValue;
 
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.wpilibj.DutyCycleEncoder;
-import frc.robot.Options.IntakeOptions;
 import frc.utils.StormSubsystem;
 import frc.utils.motorcontrol.StormTalon;
 import frc.utils.pid.PidConfig;
@@ -68,7 +67,6 @@ public class Intake extends StormSubsystem {
     private final NeutralOut neutralRequest = new NeutralOut();
     private final TalonFXConfiguration config = new TalonFXConfiguration();
     private final PidConfig pid;
-    private final IntakeOptions intakeOptions = IntakeOptions.create();
 
     public IntakeState state = IntakeState.UNKNOWN;
     public boolean hasBeenHomed = false;
@@ -112,11 +110,11 @@ public class Intake extends StormSubsystem {
         // PID config for hot-tuning (initial values from properties)
         // Units: output is Volts, error is mechanism rotations (after SensorToMechanismRatio)
         pid = new PidConfig()
-                .withKP(frc.robot.Constants.Intake.kP)      // V per mechanism rotation of error
-                .withKI(frc.robot.Constants.Intake.kI)      // V per mechanism rotation-second
-                .withKD(frc.robot.Constants.Intake.kD)      // V per mechanism rotation/second
-                .withKG(frc.robot.Constants.Intake.kG)      // V gravity feedforward (Arm_Cosine)
-                .withKS(frc.robot.Constants.Intake.kS);     // V static friction feedforward
+                .withKP(frc.robot.Constants.Intake.gains.kP())      // V per mechanism rotation of error
+                .withKI(frc.robot.Constants.Intake.gains.kI())      // V per mechanism rotation-second
+                .withKD(frc.robot.Constants.Intake.gains.kD())      // V per mechanism rotation/second
+                .withKG(frc.robot.Constants.Intake.gains.kG())      // V gravity feedforward (Arm_Cosine)
+                .withKS(frc.robot.Constants.Intake.gains.kS());     // V static friction feedforward
 
         // Motor configuration
         config.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
@@ -210,9 +208,9 @@ public class Intake extends StormSubsystem {
         rollerOutput = 0.0;
         boolean rollerAllowed = true;
         if (outtakeEnabled && rollerAllowed) {
-            rollerOutput = intakeOptions.rollerOuttakeSpeed.get();
+            rollerOutput = frc.robot.Constants.Intake.rollerOuttakeSpeed();
         } else if (rollerEnabled && rollerAllowed) {
-            rollerOutput = -intakeOptions.rollerIntakeSpeed.get();
+            rollerOutput = -frc.robot.Constants.Intake.rollerIntakeSpeed();
         }
         rollerIntakeMotor.set(rollerOutput);
 

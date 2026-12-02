@@ -489,6 +489,11 @@ class ConfigSchemaTest {
         ObjectShape schema = p.schema();
         assertEquals(List.of(), p.checkAll(schema));
         p.tunables(schema);
+
+        // The competition robot and sim set every section, so no section of Constants would fail on them
+        for (List<String> files : List.of(List.of("rebuilt.conf"), List.of("rebuilt.conf", "rebuilt.sim.conf"))) {
+            requireAll(new StormConfig.Node(p.merged(files), schema, files), schema, "");
+        }
     }
 
     private static void requireAll(StormConfig.Node node, ObjectShape shape, String path) {

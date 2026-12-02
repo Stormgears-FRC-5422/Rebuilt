@@ -18,7 +18,6 @@ import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.LinearVelocity;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import frc.robot.Constants.Drive;
-import frc.robot.Options.DriveOptions;
 import frc.robot.RobotState;
 import frc.robot.sensors.imu.IMU;
 import frc.robot.sensors.imu.NullIMU;
@@ -36,7 +35,6 @@ import java.util.ArrayList;
  */
 public abstract class DrivetrainBase extends StormSubsystem {
     protected final RobotState state;
-    protected final DriveOptions options;
 
     protected LinearVelocity m_maxVelocity = MetersPerSecond.of(1);
     protected AngularVelocity m_maxAngularVelocity = RadiansPerSecond.of(1);
@@ -49,9 +47,9 @@ public abstract class DrivetrainBase extends StormSubsystem {
     private Rotation2d m_cachedDriverPerspective = null;
     private boolean m_hasAppliedDriverPerspective = false;
 
-    private final PIDController xController = new PIDController(Drive.trajectoryXKP, Drive.trajectoryXKI, Drive.trajectoryXKD);
-    private final PIDController yController = new PIDController(Drive.trajectoryYKP, Drive.trajectoryYKI, Drive.trajectoryYKD);
-    private final PIDController headingController = new PIDController(Drive.trajectoryHeadingKP, Drive.trajectoryHeadingKI, Drive.trajectoryHeadingKD);
+    private final PIDController xController = new PIDController(Drive.trajectoryXGains.kP(), Drive.trajectoryXGains.kI(), Drive.trajectoryXGains.kD());
+    private final PIDController yController = new PIDController(Drive.trajectoryYGains.kP(), Drive.trajectoryYGains.kI(), Drive.trajectoryYGains.kD());
+    private final PIDController headingController = new PIDController(Drive.trajectoryHeadingGains.kP(), Drive.trajectoryHeadingGains.kI(), Drive.trajectoryHeadingGains.kD());
 
     @AutoLogOutput
     protected ChassisSpeeds m_chassisSpeeds = new ChassisSpeeds(0.0, 0.0, 0.0);
@@ -85,7 +83,6 @@ public abstract class DrivetrainBase extends StormSubsystem {
 
     public DrivetrainBase() {
         state = RobotState.getInstance();
-        options = DriveOptions.create();
         setDriveSpeedScale(Drive.driveSpeedScale);
         headingController.enableContinuousInput(-Math.PI, Math.PI);
 
@@ -135,7 +132,7 @@ public abstract class DrivetrainBase extends StormSubsystem {
      * Otherwise, parses the option as degrees and returns that angle.
      */
     private Rotation2d parseDriverPerspective() {
-        String configured = options.driverPerspective.get();
+        String configured = Drive.driverPerspective();
         if (configured == null || configured.equalsIgnoreCase("auto")) {
             // Default: alliance-based perspective (only if alliance is known)
             if (state.getAlliance() == RobotState.StateAlliance.MISSING) {
@@ -413,9 +410,9 @@ public abstract class DrivetrainBase extends StormSubsystem {
         }
 
         // Check resetOrientation option (centralized here)
-        if (options.resetOrientation.get()) {
+        if (Drive.resetOrientation()) {
             resetOrientation();
-            options.resetOrientation.setValue(false);
+            Drive.TUNABLE.resetOrientation.set(false);
         }
 
         // Update driver perspective cache only when disabled.

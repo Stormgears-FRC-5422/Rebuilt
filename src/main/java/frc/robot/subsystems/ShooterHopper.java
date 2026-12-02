@@ -32,13 +32,12 @@ import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
+import frc.robot.Constants;
 import frc.robot.Constants.Shooter;
 import frc.robot.RobotState;
 import frc.robot.game.FieldConstants;
-import frc.robot.Options.ButtonBoardOptions;
-import frc.robot.Options.ShooterOptions;
 import frc.utils.StormSubsystem;
-import frc.utils.configfile.Option;
+import frc.utils.stormconfig.Tunable;
 import frc.utils.pid.PidConfig;
 import org.littletonrobotics.junction.Logger;
 
@@ -74,8 +73,6 @@ public class ShooterHopper extends StormSubsystem {
     private final TorqueCurrentFOC sysIdTorque = new TorqueCurrentFOC(0);
     private final SysIdRoutine sysIdRoutine;
     private double targetVelocityRPS;
-    private final ButtonBoardOptions buttonBoardOptions = ButtonBoardOptions.create();
-    private final ShooterOptions shooterOptions = ShooterOptions.create();
     private ShooterState state;
 
     private final InterpolatingDoubleTreeMap shootSpeedMap = new InterpolatingDoubleTreeMap();
@@ -142,12 +139,12 @@ public class ShooterHopper extends StormSubsystem {
 
         // Initialize PID configs — pick gains based on control mode toggle
         pid = new PidConfig()
-                .withKP(useTorqueFOC ? Shooter.shootKP_foc : Shooter.shootKP)
-                .withKI(useTorqueFOC ? Shooter.shootKI_foc : Shooter.shootKI)
-                .withKD(useTorqueFOC ? Shooter.shootKD_foc : Shooter.shootKD)
-                .withKV(useTorqueFOC ? Shooter.shootKV_foc : Shooter.shootKV)
-                .withKS(useTorqueFOC ? Shooter.shootKS_foc : Shooter.shootKS)
-                .withKA(useTorqueFOC ? Shooter.shootKA_foc : Shooter.shootKA)
+                .withKP(useTorqueFOC ? Shooter.shootGainsFoc.kP() : Shooter.shootGains.kP())
+                .withKI(useTorqueFOC ? Shooter.shootGainsFoc.kI() : Shooter.shootGains.kI())
+                .withKD(useTorqueFOC ? Shooter.shootGainsFoc.kD() : Shooter.shootGains.kD())
+                .withKV(useTorqueFOC ? Shooter.shootGainsFoc.kV() : Shooter.shootGains.kV())
+                .withKS(useTorqueFOC ? Shooter.shootGainsFoc.kS() : Shooter.shootGains.kS())
+                .withKA(useTorqueFOC ? Shooter.shootGainsFoc.kA() : Shooter.shootGains.kA())
                 .withKMinMax(Shooter.shootKMin, Shooter.shootKMax);
 
         // Parse shoot distance/speed lookup from properties into interpolating map
@@ -218,7 +215,7 @@ public class ShooterHopper extends StormSubsystem {
     }
 
     private double getManualRPS() {
-        return shooterOptions.manualRPS.get();
+        return Shooter.manualRPS();
     }
 
     private boolean isManualFullSend() {
@@ -274,7 +271,7 @@ public class ShooterHopper extends StormSubsystem {
         sideMotorLeader.periodic();
         sideMotorFollower.periodic();
 
-        useRealDist = buttonBoardOptions.usePose.get();
+        useRealDist = Constants.ButtonBoard.usePose();
 
         switch (state) {
             case IDLE -> {
@@ -292,8 +289,8 @@ public class ShooterHopper extends StormSubsystem {
             }
             case SHOOTING, DIAGNOSTIC -> {
                 commandFlywheel();
-                fuelInjector.set(shooterOptions.fuelInjectorSpeed.get());
-                double sideSpeed = shooterOptions.sideMotorSpeed.get();
+                fuelInjector.set(Shooter.fuelInjectorSpeed());
+                double sideSpeed = Shooter.sideMotorSpeed();
                 sideMotorLeader.set(sideSpeed);
                 sideMotorFollower.set(sideSpeed);
 
@@ -326,16 +323,16 @@ public class ShooterHopper extends StormSubsystem {
             case FULL_POWER -> {
                 leaderMotor.setControl(fullPowerVoltage);
                 followerMotor.setControl(fullPowerVoltage);
-                fuelInjector.set(shooterOptions.fuelInjectorSpeed.get());
-                double sideSpeed = shooterOptions.sideMotorSpeed.get();
+                fuelInjector.set(Shooter.fuelInjectorSpeed());
+                double sideSpeed = Shooter.sideMotorSpeed();
                 sideMotorLeader.set(sideSpeed);
                 sideMotorFollower.set(sideSpeed);
             }
             case REVERSE -> {
                 leaderMotor.setControl(reverseVoltage);
                 followerMotor.setControl(reverseVoltage);
-                fuelInjector.set(-shooterOptions.fuelInjectorSpeed.get());
-                double sideSpeed = shooterOptions.sideMotorSpeed.get();
+                fuelInjector.set(-Shooter.fuelInjectorSpeed());
+                double sideSpeed = Shooter.sideMotorSpeed();
                 sideMotorLeader.set(-sideSpeed);
                 sideMotorFollower.set(-sideSpeed);
             }
@@ -443,15 +440,15 @@ public class ShooterHopper extends StormSubsystem {
             && followerActual >= target * Shooter.percentTargetReady;
     }
 
-    public Command sysIdQuasistatic(SysIdRoutine.Direction direction, Option<Boolean> toggle) {
+    public Command sysIdQuasistatic(SysIdRoutine.Direction direction, Tunable<Boolean> toggle) {
         return Commands.runOnce(() -> setState(ShooterState.CHARACTERIZING))
             .andThen(sysIdRoutine.quasistatic(direction))
-            .finallyDo(() -> { setState(ShooterState.IDLE); toggle.setValue(false); });
+            .finallyDo(() -> { setState(ShooterState.IDLE); toggle.set(false); });
     }
 
-    public Command sysIdDynamic(SysIdRoutine.Direction direction, Option<Boolean> toggle) {
+    public Command sysIdDynamic(SysIdRoutine.Direction direction, Tunable<Boolean> toggle) {
         return Commands.runOnce(() -> setState(ShooterState.CHARACTERIZING))
             .andThen(sysIdRoutine.dynamic(direction))
-            .finallyDo(() -> { setState(ShooterState.IDLE); toggle.setValue(false); });
+            .finallyDo(() -> { setState(ShooterState.IDLE); toggle.set(false); });
     }
 }

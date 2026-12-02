@@ -22,7 +22,7 @@ public class FaceTowardHub extends StormCommand {
         this.drivetrain = drivetrain;
         addRequirements(drivetrain);
 
-        headingController = new PIDController(Drive.targetKPvcmd, Drive.targetKIvcmd, Drive.targetKDvcmd);
+        headingController = new PIDController(Drive.targetGains.kP(), Drive.targetGains.kI(), Drive.targetGains.kD());
         headingController.enableContinuousInput(-Math.PI, Math.PI);
         headingController.setTolerance(Math.toRadians(Drive.targetToleranceDegrees));
     }

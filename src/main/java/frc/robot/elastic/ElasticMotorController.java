@@ -1,7 +1,7 @@
 package frc.robot.elastic;
-import frc.utils.configfile.Option;
-import frc.utils.configfile.OptionsController;
-import frc.utils.configfile.OptionsRegistry;
+import frc.utils.dashboard.Option;
+import frc.utils.dashboard.OptionsController;
+import frc.utils.dashboard.OptionsRegistry;
 public class ElasticMotorController extends OptionsController {
   public final Option<Boolean> homeButton;
   public final Option<Boolean> goToIdle;

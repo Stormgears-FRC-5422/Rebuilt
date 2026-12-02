@@ -103,7 +103,7 @@
             "height": 128.0,
             "type": "Toggle Switch",
             "properties": {
-              "topic": "/Elastic/ButtonBoard Options/usePose",
+              "topic": "/Tunables/ButtonBoard/usePose",
               "period": 0.06,
               "data_type": "boolean"
             }
@@ -116,7 +116,7 @@
             "height": 128.0,
             "type": "Number Bar",
             "properties": {
-              "topic": "/Elastic/Intake Options/rollerIntakeSpeed",
+              "topic": "/Tunables/Intake/rollerIntakeSpeed",
               "period": 0.06,
               "data_type": "double",
               "min_value": 0.0,
@@ -134,7 +134,7 @@
             "height": 128.0,
             "type": "Number Bar",
             "properties": {
-              "topic": "/Elastic/Intake Options/rollerOuttakeSpeed",
+              "topic": "/Tunables/Intake/rollerOuttakeSpeed",
               "period": 0.06,
               "data_type": "double",
               "min_value": 0.0,
@@ -152,7 +152,7 @@
             "height": 128.0,
             "type": "Number Slider",
             "properties": {
-              "topic": "/Elastic/Shooter Options/manualRPS",
+              "topic": "/Tunables/Shooter/manualRPS",
               "period": 0.06,
               "data_type": "double",
               "min_value": 0.0,
@@ -169,7 +169,7 @@
             "height": 128.0,
             "type": "Toggle Switch",
             "properties": {
-              "topic": "/Elastic/Shooter Options/moveWhileShoot",
+              "topic": "/Tunables/Shooter/moveWhileShoot",
               "period": 0.06,
               "data_type": "boolean"
             }
@@ -182,7 +182,7 @@
             "height": 128.0,
             "type": "Number Slider",
             "properties": {
-              "topic": "/Elastic/Shooter Options/fuelInjectorSpeed",
+              "topic": "/Tunables/Shooter/fuelInjectorSpeed",
               "period": 0.06,
               "data_type": "double",
               "min_value": 0.0,
@@ -229,7 +229,7 @@
             "height": 128.0,
             "type": "Toggle Switch",
             "properties": {
-              "topic": "/Elastic/Drive Options/useTurbo",
+              "topic": "/Tunables/Drive/useTurbo",
               "period": 0.06,
               "data_type": "boolean"
             }
@@ -242,7 +242,7 @@
             "height": 128.0,
             "type": "Toggle Switch",
             "properties": {
-              "topic": "/Elastic/Intake Options/toggleableIntakeButton",
+              "topic": "/Tunables/Intake/toggleableIntakeButton",
               "period": 0.06,
               "data_type": "boolean"
             }

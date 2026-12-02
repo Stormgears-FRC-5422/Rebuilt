@@ -1,6 +1,5 @@
-package frc.utils.configfile;
+package frc.utils.dashboard;
 
-import frc.utils.dashboard.ElasticTable;
 
 import java.util.ArrayList;
 import java.util.List;

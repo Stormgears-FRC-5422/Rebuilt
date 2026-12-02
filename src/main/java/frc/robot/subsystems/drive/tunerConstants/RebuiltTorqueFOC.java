@@ -31,14 +31,14 @@ public class RebuiltTorqueFOC {
     // output type specified by SwerveModuleConstants.SteerMotorClosedLoopOutput
     // PID gains read from properties
     private static final Slot0Configs steerGains = new Slot0Configs()
-        .withKP(Constants.Drive.steerKP_foc).withKI(Constants.Drive.steerKI_foc).withKD(Constants.Drive.steerKD_foc)
-        .withKS(Constants.Drive.steerKS_foc).withKV(Constants.Drive.steerKV_foc).withKA(Constants.Drive.steerKA_foc)
+        .withKP(Constants.Drive.steerGainsFoc.kP()).withKI(Constants.Drive.steerGainsFoc.kI()).withKD(Constants.Drive.steerGainsFoc.kD())
+        .withKS(Constants.Drive.steerGainsFoc.kS()).withKV(Constants.Drive.steerGainsFoc.kV()).withKA(Constants.Drive.steerGainsFoc.kA())
         .withStaticFeedforwardSign(StaticFeedforwardSignValue.UseClosedLoopSign);
     // When using closed-loop control, the drive motor uses the control
     // output type specified by SwerveModuleConstants.DriveMotorClosedLoopOutput
     private static final Slot0Configs driveGains = new Slot0Configs()
-        .withKP(Constants.Drive.driveKP_foc).withKI(Constants.Drive.driveKI_foc).withKD(Constants.Drive.driveKD_foc)
-        .withKS(Constants.Drive.driveKS_foc);
+        .withKP(Constants.Drive.driveGainsFoc.kP()).withKI(Constants.Drive.driveGainsFoc.kI()).withKD(Constants.Drive.driveGainsFoc.kD())
+        .withKS(Constants.Drive.driveGainsFoc.kS());
 
     // The closed-loop output type to use for the steer motors;
     // This affects the PID/FF gains for the steer motors

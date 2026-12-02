@@ -151,7 +151,7 @@ gversion {
     indent = "  "
 }
 
-// Additions to handle code generation for properties
+// Additions to handle code generation for the .conf config files
 // A different source set is required to decouple compilation of the generator from the rest of the code.
 // The generator needs to be compiled and run before the rest of the code is compiled (since generated code is
 // compiled with the rest of the robot
@@ -181,24 +181,19 @@ task compileGeneratorCode(type: JavaCompile) {
 }
 
 // Task to run the generator
-task generateCode(dependsOn: compileGeneratorCode) {
-    def propertyFileDir = 'src/main/deploy'
+task generateCode(type: JavaExec) {
+    def configFileDir = 'src/main/deploy'
     def outputFileName = 'src/main/java/frc/robot/Constants.java'
 
-    // Dependency on the generated java code being up-to-date
-    inputs.dir file("$buildDir/myGeneratorCode") as Object
-    // Dependency on the *.properties files we care about
-    inputs.files fileTree(dir: propertyFileDir, include: '**/*.properties')
+    // Depending on the compiled generator's output also makes this task run after it, and rerun when it changes
+    classpath = files(compileGeneratorCode.destinationDirectory, configurations.runtimeClasspath)
+    mainClass = 'frc.utils.generator.ConfigGenerator'
+    args = [configFileDir, outputFileName]
+
+    // Dependency on the *.conf files we care about
+    inputs.files fileTree(dir: configFileDir, include: '**/*.conf')
     // Has the output file been modified? Regenerate it!
     outputs.file outputFileName
-
-    doLast {
-        javaexec {
-            classpath = files(compileGeneratorCode.destinationDirectory, sourceSets.main.runtimeClasspath)
-            main = 'frc.utils.generator.ConstantGenerator'
-            args = [propertyFileDir, outputFileName]
-        }
-    }
 }
 
 // build task depends on both compileJava and generateCode

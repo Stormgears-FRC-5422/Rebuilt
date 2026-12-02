@@ -45,17 +45,17 @@ public final class SwerveModuleConstants {
     static {
         // Initialize PID configs
         drivePidConfig = new PidConfig()
-                .withKP(Drive.driveKP)
-                .withKI(Drive.driveKI)
-                .withKD(Drive.driveKD)
-                .withKA(Drive.driveKA)
+                .withKP(Drive.driveGains.kP())
+                .withKI(Drive.driveGains.kI())
+                .withKD(Drive.driveGains.kD())
+                .withKA(Drive.driveGains.kA())
                 .withKMinMax(Drive.driveKMin, Drive.driveKMax);
 
         steerPidConfig = new PidConfig()
-                .withKP(Drive.steerKP)
-                .withKI(Drive.steerKI)
-                .withKD(Drive.steerKD)
-                .withKA(Drive.steerKA)
+                .withKP(Drive.steerGains.kP())
+                .withKI(Drive.steerGains.kI())
+                .withKD(Drive.steerGains.kD())
+                .withKA(Drive.steerGains.kA())
                 .withKMinMax(Drive.steerKMin, Drive.steerKMax);
 
         // Save some space with these convenience variables

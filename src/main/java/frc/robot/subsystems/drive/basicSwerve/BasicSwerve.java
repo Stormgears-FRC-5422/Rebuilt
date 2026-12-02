@@ -12,6 +12,7 @@ import edu.wpi.first.wpilibj.Notifier;
 import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj.RobotController;
 import edu.wpi.first.wpilibj.Timer;
+import frc.robot.Constants;
 import frc.robot.subsystems.OdometrySample;
 import frc.robot.subsystems.drive.DrivetrainBase;
 import frc.robot.subsystems.drive.SimplePoseTelemetry;
@@ -85,7 +86,7 @@ public class BasicSwerve extends DrivetrainBase {
 
         moduleGroup.periodic();
 
-        if (options.allowRotation.get()) {
+        if (Constants.Drive.allowRotation()) {
             SwerveModuleState[] targetStates = kinematics.toSwerveModuleStates(m_chassisSpeeds);
             setModuleStates(targetStates);
         } else {
