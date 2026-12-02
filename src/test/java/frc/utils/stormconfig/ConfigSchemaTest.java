@@ -23,6 +23,7 @@ import frc.utils.stormconfig.ConfigSchema.ConfigSchemaException;
 import frc.utils.stormconfig.ConfigSchema.ObjectShape;
 
 import java.io.File;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -490,8 +491,15 @@ class ConfigSchemaTest {
         assertEquals(List.of(), p.checkAll(schema));
         p.tunables(schema);
 
-        // The competition robot and sim set every section, so no section of Constants would fail on them
-        for (List<String> files : List.of(List.of("rebuilt.conf"), List.of("rebuilt.conf", "rebuilt.sim.conf"))) {
+        // The sim robot is the one the team develops against: it and sim must set every section, so
+        // no section of Constants fails on them. Other robots may leave out sections they don't use.
+        String robot = p.meta().sim();
+        assumeTrue(robot != null, "config.conf names no sim robot");
+        List<List<String>> combos = new ArrayList<>(List.of(List.of(robot)));
+        if (p.meta().simExtra() != null) {
+            combos.add(List.of(robot, p.meta().simExtra()));
+        }
+        for (List<String> files : combos) {
             requireAll(new StormConfig.Node(p.merged(files), schema, files), schema, "");
         }
     }
